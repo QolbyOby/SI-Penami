@@ -160,13 +160,13 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
 - Create: `database/migrations/2026_11_07_000006_create_saw_results_table.php`
 - Create: `app/Models/Criterion.php`, `app/Models/SubCriterion.php`, `app/Models/Mitra.php`, `app/Models/EvaluationPeriod.php`, `app/Models/Evaluation.php`, `app/Models/SawResult.php`
 
-- [ ] **Step 1: Tambahkan kolom `role` pada migration `users`**
+- [x] **Step 1: Tambahkan kolom `role` pada migration `users`**
   Di `0001_01_01_000000_create_users_table.php`, tambahkan:
   ```php
   $table->enum('role', ['admin', 'kepala_bps'])->default('admin');
   ```
 
-- [ ] **Step 2: Buat migration `criteria` (Tanpa kolom kode manual, menggunakan `priority_rank`) dan `sub_criteria`**
+- [x] **Step 2: Buat migration `criteria` (Tanpa kolom kode manual, menggunakan `priority_rank`) dan `sub_criteria`**
   ```php
   // 2026_11_07_000001_create_criteria_table.php
   Schema::create('criteria', function (Blueprint $table) {
@@ -191,7 +191,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
   });
   ```
 
-- [ ] **Step 3: Buat migration `mitras` (Alternatif dengan SoftDeletes)**
+- [x] **Step 3: Buat migration `mitras` (Alternatif dengan SoftDeletes)**
   ```php
   // 2026_11_07_000003_create_mitras_table.php
   Schema::create('mitras', function (Blueprint $table) {
@@ -207,7 +207,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
   });
   ```
 
-- [ ] **Step 4: Buat migration `evaluation_periods`, `evaluations`, dan `saw_results`**
+- [x] **Step 4: Buat migration `evaluation_periods`, `evaluations`, dan `saw_results`**
   ```php
   // 2026_11_07_000004_create_evaluation_periods_table.php
   Schema::create('evaluation_periods', function (Blueprint $table) {
@@ -251,7 +251,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
   });
   ```
 
-- [ ] **Step 5: Buat Eloquent Models beserta Helper Accessor Bahasa Awam pada `Criterion`**
+- [x] **Step 5: Buat Eloquent Models beserta Helper Accessor Bahasa Awam pada `Criterion`**
   Di `app/Models/Criterion.php`, sediakan accessor agar seluruh tampilan UI konsisten menggunakan keterangan yang mudah dipahami:
   ```php
   public function getAttributeLabelAttribute(): string
@@ -274,7 +274,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
   }
   ```
 
-- [ ] **Step 6: Jalankan migrasi**
+- [x] **Step 6: Jalankan migrasi**
   Run: `php artisan migrate:fresh`
 
 ---
@@ -288,8 +288,8 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
 - Create: `resources/views/auth/login.blade.php`
 - Modify: `routes/web.php`
 
-- [ ] **Step 1: Buat `AuthController` dan Middleware Role (`admin`, `kepala_bps`)**
-- [ ] **Step 2: Buat Layout Utama `resources/views/layouts/app.blade.php`**
+- [x] **Step 1: Buat `AuthController` dan Middleware Role (`admin`, `kepala_bps`)**
+- [x] **Step 2: Buat Layout Utama `resources/views/layouts/app.blade.php`**
   - Menggunakan warna identitas BPS (Biru Tua `#003366`, Biru `#0284c7`, Hijau `#16a34a`, Oranye `#ea580c`).
   - Sidebar di Desktop dan Drawer Menu di Mobile.
 
@@ -304,7 +304,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
 - Create: `resources/views/criteria/form.blade.php`
 - Test: `tests/Feature/CriterionRocManagementTest.php`
 
-- [ ] **Step 1: Buat `App\Services\RocWeightService` untuk menghitung bobot otomatis**
+- [x] **Step 1: Buat `App\Services\RocWeightService` untuk menghitung bobot otomatis**
   Rumus *Rank Order Centroid* (ROC) untuk $K$ kriteria aktif yang diurutkan berdasarkan `priority_rank` ($k = 1, 2, \dots, K$):
   $$W_k = \frac{1}{K} \sum_{i=k}^{K} \frac{1}{i}$$
   Contoh untuk 4 kriteria aktif (Prioritas 1, 2, 3, 4):
@@ -375,7 +375,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
   }
   ```
 
-- [ ] **Step 2: Buat UI/UX Halaman & Form Kriteria (`criteria/index.blade.php` & `criteria/form.blade.php`) yang Anti-Bingung**
+- [x] **Step 2: Buat UI/UX Halaman & Form Kriteria (`criteria/index.blade.php` & `criteria/form.blade.php`) yang Anti-Bingung**
   1. **Tanpa Input Kode:** Hanya meminta **Nama Kriteria** (contoh: *"Kualitas Hasil Survei"*).
   2. **Input Tingkat Prioritas (Angka 1, 2, 3, 4...):**
      - Tersedia pilihan angka `1, 2, 3, 4...` (atau tombol naik/turun prioritas $\uparrow \downarrow$ langsung di tabel kriteria!) dengan keterangan jelas:
@@ -390,7 +390,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
        - 🟠 **Kartu 2: "Semakin RENDAH nilainya, semakin BAIK"**
          *Penjelasan:* Pilih ini jika angka penilaian yang kecil/sedikit justru lebih bagus (Misal: *Jumlah Error/Kesalahan Data, Jumlah Hari Terlambat*).
 
-- [ ] **Step 3: Tulis Feature Test di `tests/Feature/CriterionRocManagementTest.php`**
+- [x] **Step 3: Tulis Feature Test di `tests/Feature/CriterionRocManagementTest.php`**
   - Uji penambahan 4 kriteria hanya dengan nama, angka prioritas (`1, 2, 3, 4`), dan arah penilaian.
   - Pastikan bobot terhitung otomatis dengan rumus ROC dan jumlah total `weight` tepat `1.0000` (100%).
   - Uji ketika 1 kriteria dinonaktifkan, 3 kriteria tersisa otomatis dihitung ulang bobot ROC-nya (`0.6111`, `0.2778`, `0.1111`) sehingga total tetap `1.0000`.
@@ -405,12 +405,12 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
 - Create: `resources/views/mitras/form.blade.php`
 - Test: `tests/Feature/MitraManagementTest.php`
 
-- [ ] **Step 1: Buat `MitraController`**
+- [x] **Step 1: Buat `MitraController`**
   - CRUD Biodata Mitra (`nik` 16 digit, `name`, `phone`, `district`/Wilayah Tugas, `address`).
   - Fitur *Soft Delete* (Nonaktifkan mitra tanpa menghapus histori penilaian).
   - Fitur Import & Download Template CSV untuk memudahkan input ratusan hingga 1.000 mitra.
 
-- [ ] **Step 2: Buat View & Feature Test Manajemen Mitra**
+- [x] **Step 2: Buat View & Feature Test Manajemen Mitra**
 
 ---
 
@@ -421,7 +421,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
 - Test: `tests/Feature/SawCalculationServiceTest.php`
 - Test: `tests/Feature/PerformanceSawTest.php`
 
-- [ ] **Step 1: Implementasi `SawCalculationService` terintegrasi dengan `RocWeightService`**
+- [x] **Step 1: Implementasi `SawCalculationService` terintegrasi dengan `RocWeightService`**
   - Sebelum menghitung, panggil `RocWeightService::recalculateActiveWeights()` untuk menjamin bobot seluruh kriteria aktif valid (`1.0000`).
   - Membentuk Matriks Keputusan ($X$).
   - Menghitung Normalisasi Matriks ($R$):
@@ -431,7 +431,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
   - Mengurutkan peringkat dari tertinggi ke terendah dengan *Tie-Breaker* berdasarkan `priority_rank` kriteria (Prioritas 1, lalu Prioritas 2, dst.).
   - Menyimpan dengan *Chunked Bulk Insert* agar 1.000 data mitra selesai dihitung **di bawah 3 detik**.
 
-- [ ] **Step 2: Buat Test Akurasi 3 Desimal & Benchmark Performa 1.000 Mitra (< 3 Detik)**
+- [x] **Step 2: Buat Test Akurasi 3 Desimal & Benchmark Performa 1.000 Mitra (< 3 Detik)**
 
 ---
 
@@ -443,7 +443,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
 - Create: `resources/views/periods/index.blade.php`
 - Create: `resources/views/evaluations/index.blade.php`
 
-- [ ] **Step 1: Buat `EvaluationPeriodController` & `EvaluationController`**
+- [x] **Step 1: Buat `EvaluationPeriodController` & `EvaluationController`**
   - Kolom formulir penilaian otomatis menyesuaikan kriteria yang aktif, diurutkan berdasarkan `priority_rank` (`Prioritas 1`, `Prioritas 2`, dst.).
   - Pada header setiap kolom kriteria di tabel input nilai, tampilkan **Nama Kriteria**, **Persentase Bobot (misal 52,1%)**, serta petunjuk singkat (*"Semakin tinggi semakin baik"* atau *"Semakin rendah semakin baik"*), sehingga penilai tidak pernah salah memasukkan angka.
   - Mendukung simpan per baris, **Simpan Sekaligus (Bulk Save)**, dan **Import CSV**.
@@ -456,7 +456,7 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
 - Create: `app/Http/Controllers/SawCalculationController.php`
 - Create: `resources/views/calculations/show.blade.php`
 
-- [ ] **Step 1: Buat Halaman Rincian Tahapan Matriks SAW & ROC**
+- [x] **Step 1: Buat Halaman Rincian Tahapan Matriks SAW & ROC**
   - Menampilkan **Tabel Ringkasan Bobot ROC** (Urutan Prioritas `1..K`, Nama Kriteria, Keterangan Sifat Penilaian, Rumus ROC, dan Hasil Persentase Bobot).
   - Menampilkan **Tahap 1: Matriks Keputusan ($X$)** beserta nilai Maksimum & Minimum tiap kriteria.
   - Menampilkan **Tahap 2: Matriks Normalisasi ($R$)** (3 angka di belakang koma).
@@ -473,9 +473,9 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
 - Create: `resources/views/reports/index.blade.php`
 - Create: `resources/views/reports/print.blade.php`
 
-- [ ] **Step 1: Buat Dashboard Utama**
+- [x] **Step 1: Buat Dashboard Utama**
   - Menampilkan ringkasan **Total Mitra**, **Total Kriteria Aktif**, dan **Podium Top 3 Mitra Terbaik Bulan Ini**.
-- [ ] **Step 2: Buat Halaman Laporan Ranking & Cetak PDF Resmi Kepala BPS**
+- [x] **Step 2: Buat Halaman Laporan Ranking & Cetak PDF Resmi Kepala BPS**
   - Dilengkapi Kop Surat BPS, tabel hasil perangkingan dari nilai $V$ tertinggi ke terendah, kategori rekomendasi, dan ruang tanda tangan Kepala BPS.
 
 ---
@@ -485,12 +485,12 @@ saw_results (Hasil Normalisasi R, Preferensi V, & Ranking)
 **Files:**
 - Modify: `database/seeders/DatabaseSeeder.php`
 
-- [ ] **Step 1: Buat Seeder dengan 4 Kriteria Default yang Menggunakan Prioritas ROC**
+- [x] **Step 1: Buat Seeder dengan 4 Kriteria Default yang Menggunakan Prioritas ROC**
   1. **Prioritas 1:** *Kualitas & Kelengkapan Data* (`benefit` / Semakin tinggi semakin baik $\rightarrow$ otomatis **52,08%**)
   2. **Prioritas 2:** *Kapabilitas & Pemahaman Konsep* (`benefit` / Semakin tinggi semakin baik $\rightarrow$ otomatis **27,08%**)
   3. **Prioritas 3:** *Kedisiplinan & Kerjasama (Attitude)* (`benefit` / Semakin tinggi semakin baik $\rightarrow$ otomatis **14,58%**)
   4. **Prioritas 4:** *Tingkat Kesalahan / Error Isian* (`cost` / Semakin rendah semakin baik $\rightarrow$ otomatis **6,25%**)
-- [ ] **Step 2: Jalankan Test Suite & Pint Formatter**
+- [x] **Step 2: Jalankan Test Suite & Pint Formatter**
   - Run: `php artisan migrate:fresh --seed`
   - Run: `php artisan test --compact`
   - Run: `vendor/bin/pint --format agent`
