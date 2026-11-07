@@ -3,18 +3,18 @@
 @section('content')
 <div class="space-y-6">
     <!-- Header -->
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-2 border-b border-[#ebebeb] dark:border-[#262626]">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3 border-b border-[#ebebeb] dark:border-[#262626]">
         <div>
-            <h1 class="text-xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Tahapan Perhitungan Metode SAW</h1>
-            <p class="text-xs text-[#888888] dark:text-[#707070] mt-0.5">
+            <h1 class="text-2xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Tahapan Perhitungan Metode SAW</h1>
+            <p class="text-sm text-[#888888] dark:text-[#707070] mt-1">
                 Mathematical proof and matrix transformations: Decision Matrix (X) &rarr; Normalized (R) &rarr; Preference (V).
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
             <form method="GET" action="{{ route('calculations.index') }}">
                 <select name="period_id" onchange="this.form.submit()"
-                    class="h-8 px-2.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs font-medium text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+                    class="h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-medium text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
                     @foreach($periods as $p)
                         <option value="{{ $p->id }}" {{ $p->id == $period->id ? 'selected' : '' }}>
                             {{ $p->name }}
@@ -26,7 +26,7 @@
             <form action="{{ route('calculations.process', $period) }}" method="POST">
                 @csrf
                 <button type="submit"
-                    class="h-8 px-3 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-xs font-medium transition">
+                    class="h-9 px-3.5 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
                     Recalculate SAW
                 </button>
             </form>
@@ -35,14 +35,14 @@
 
     @if($sawResults->isEmpty())
     <div class="p-12 text-center bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-3">
-        <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Calculation Not Executed</h3>
-        <p class="text-xs text-[#888888] dark:text-[#707070] max-w-sm mx-auto">
+        <h3 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">Calculation Not Executed</h3>
+        <p class="text-sm text-[#888888] dark:text-[#707070] max-w-sm mx-auto">
             Scores for this period have not been processed into the SAW engine yet.
         </p>
         <div class="pt-2">
             <form action="{{ route('calculations.process', $period) }}" method="POST">
                 @csrf
-                <button type="submit" class="h-8 px-3.5 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-xs font-medium transition">
+                <button type="submit" class="h-9 px-4 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
                     Run Calculation Now
                 </button>
             </form>
@@ -52,20 +52,20 @@
 
     <!-- Section 0: ROC Weight Assignment -->
     <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden">
-        <div class="px-4 py-3 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#171717] dark:text-[#ededed]">Step 0: Rank Order Centroid (ROC) Weights</span>
-            <span class="text-[11px] font-mono text-[#888888] dark:text-[#707070]">W_k = (1/K) &Sigma; (1/i)</span>
+        <div class="px-5 py-3.5 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
+            <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Step 0: Rank Order Centroid (ROC) Weights</span>
+            <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">W_k = (1/K) &Sigma; (1/i)</span>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="border-b border-[#ebebeb] dark:border-[#262626] text-[#888888] dark:text-[#707070] font-mono text-[11px]">
-                        <th class="py-2 px-4 w-20 text-center uppercase tracking-wider">Rank</th>
-                        <th class="py-2 px-4 uppercase tracking-wider">Criterion</th>
-                        <th class="py-2 px-4 uppercase tracking-wider">Direction</th>
-                        <th class="py-2 px-4 text-right uppercase tracking-wider">Decimal Weight</th>
-                        <th class="py-2 px-4 text-right uppercase tracking-wider">Weight %</th>
+                    <tr class="border-b border-[#ebebeb] dark:border-[#262626] text-[#888888] dark:text-[#707070] font-mono text-xs">
+                        <th class="py-3 px-4 w-20 text-center uppercase tracking-wider">Rank</th>
+                        <th class="py-3 px-4 uppercase tracking-wider">Criterion</th>
+                        <th class="py-3 px-4 uppercase tracking-wider">Direction</th>
+                        <th class="py-3 px-4 text-right uppercase tracking-wider">Decimal Weight</th>
+                        <th class="py-3 px-4 text-right uppercase tracking-wider">Weight %</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ebebeb] dark:divide-[#262626]">
@@ -78,13 +78,13 @@
                         $cPercent = is_array($c) ? $c['weight_percentage'] : $c->weight_percentage;
                     @endphp
                     <tr class="hover:bg-[#fafafa] dark:hover:bg-[#141414]">
-                        <td class="py-2 px-4 text-center font-mono text-[#171717] dark:text-[#ededed]">#{{ $cRank }}</td>
-                        <td class="py-2 px-4 font-medium text-[#171717] dark:text-[#ededed]">{{ $cName }}</td>
-                        <td class="py-2 px-4 text-[#666666] dark:text-[#a1a1a1] font-mono text-[11px]">
+                        <td class="py-3 px-4 text-center font-mono text-[#171717] dark:text-[#ededed] font-medium">#{{ $cRank }}</td>
+                        <td class="py-3 px-4 font-medium text-base text-[#171717] dark:text-[#ededed]">{{ $cName }}</td>
+                        <td class="py-3 px-4 text-[#666666] dark:text-[#a1a1a1] font-mono text-xs">
                             {{ $cAttr === 'benefit' ? 'Tinggi = Baik' : 'Rendah = Baik' }}
                         </td>
-                        <td class="py-2 px-4 text-right font-mono text-[#4d4d4d] dark:text-[#a1a1a1]">{{ number_format($cWeight, 4) }}</td>
-                        <td class="py-2 px-4 text-right font-mono font-medium text-[#171717] dark:text-[#ededed]">{{ $cPercent }}</td>
+                        <td class="py-3 px-4 text-right font-mono text-[#4d4d4d] dark:text-[#a1a1a1]">{{ number_format($cWeight, 4) }}</td>
+                        <td class="py-3 px-4 text-right font-mono font-semibold text-[#171717] dark:text-[#ededed]">{{ $cPercent }}</td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -94,19 +94,19 @@
 
     <!-- Section 1: Decision Matrix (X) -->
     <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden">
-        <div class="px-4 py-3 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#171717] dark:text-[#ededed]">Step 1: Decision Matrix (X)</span>
-            <span class="text-[11px] font-mono text-[#888888] dark:text-[#707070]">Raw evaluation scores</span>
+        <div class="px-5 py-3.5 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
+            <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Step 1: Decision Matrix (X)</span>
+            <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">Raw evaluation scores</span>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="border-b border-[#ebebeb] dark:border-[#262626] text-[#888888] dark:text-[#707070] font-mono text-[11px]">
-                        <th class="py-2 px-4 w-12 text-center uppercase">#</th>
-                        <th class="py-2 px-4 min-w-[180px] uppercase">Candidate</th>
+                    <tr class="border-b border-[#ebebeb] dark:border-[#262626] text-[#888888] dark:text-[#707070] font-mono text-xs">
+                        <th class="py-3 px-4 w-12 text-center uppercase">#</th>
+                        <th class="py-3 px-4 min-w-[200px] uppercase">Candidate</th>
                         @foreach($criteria as $c)
-                            <th class="py-2 px-4 text-center border-l border-[#ebebeb] dark:border-[#262626] font-sans">
+                            <th class="py-3 px-4 text-center border-l border-[#ebebeb] dark:border-[#262626] font-sans">
                                 {{ is_array($c) ? $c['name'] : $c->name }}
                             </th>
                         @endforeach
@@ -115,14 +115,14 @@
                 <tbody class="divide-y divide-[#ebebeb] dark:divide-[#262626]">
                     @foreach($sawResults as $index => $res)
                     <tr class="hover:bg-[#fafafa] dark:hover:bg-[#141414]">
-                        <td class="py-2 px-4 text-center font-mono text-[#888888] dark:text-[#707070]">{{ $index + 1 }}</td>
-                        <td class="py-2 px-4 font-medium text-[#171717] dark:text-[#ededed]">{{ $res->mitra->name }}</td>
+                        <td class="py-3 px-4 text-center font-mono text-[#888888] dark:text-[#707070]">{{ $index + 1 }}</td>
+                        <td class="py-3 px-4 font-medium text-base text-[#171717] dark:text-[#ededed]">{{ $res->mitra->name }}</td>
                         @foreach($criteria as $c)
                             @php
                                 $cid = is_array($c) ? $c['id'] : $c->id;
                                 $score = $evaluations[$res->mitra_id][$cid]->score ?? '—';
                             @endphp
-                            <td class="py-2 px-4 text-center font-mono text-[#4d4d4d] dark:text-[#a1a1a1] border-l border-[#ebebeb] dark:border-[#262626]">
+                            <td class="py-3 px-4 text-center font-mono text-sm text-[#4d4d4d] dark:text-[#a1a1a1] border-l border-[#ebebeb] dark:border-[#262626]">
                                 {{ $score }}
                             </td>
                         @endforeach
@@ -130,20 +130,20 @@
                     @endforeach
                 </tbody>
                 <tfoot>
-                    <tr class="bg-[#fafafa] dark:bg-[#141414] font-mono text-[11px] border-t border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed]">
-                        <td colspan="2" class="py-2 px-4 text-right uppercase text-[#888888] dark:text-[#707070]">Max (X_j):</td>
+                    <tr class="bg-[#fafafa] dark:bg-[#141414] font-mono text-xs border-t border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed]">
+                        <td colspan="2" class="py-2.5 px-4 text-right uppercase text-[#888888] dark:text-[#707070]">Max (X_j):</td>
                         @foreach($criteria as $c)
                             @php $cid = is_array($c) ? $c['id'] : $c->id; @endphp
-                            <td class="py-2 px-4 text-center font-semibold border-l border-[#ebebeb] dark:border-[#262626]">
+                            <td class="py-2.5 px-4 text-center font-semibold border-l border-[#ebebeb] dark:border-[#262626]">
                                 {{ $maxPerCriterion[$cid] ?? '—' }}
                             </td>
                         @endforeach
                     </tr>
-                    <tr class="bg-[#fafafa] dark:bg-[#141414] font-mono text-[11px] border-t border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed]">
-                        <td colspan="2" class="py-2 px-4 text-right uppercase text-[#888888] dark:text-[#707070]">Min (X_j):</td>
+                    <tr class="bg-[#fafafa] dark:bg-[#141414] font-mono text-xs border-t border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed]">
+                        <td colspan="2" class="py-2.5 px-4 text-right uppercase text-[#888888] dark:text-[#707070]">Min (X_j):</td>
                         @foreach($criteria as $c)
                             @php $cid = is_array($c) ? $c['id'] : $c->id; @endphp
-                            <td class="py-2 px-4 text-center font-semibold border-l border-[#ebebeb] dark:border-[#262626]">
+                            <td class="py-2.5 px-4 text-center font-semibold border-l border-[#ebebeb] dark:border-[#262626]">
                                 {{ $minPerCriterion[$cid] ?? '—' }}
                             </td>
                         @endforeach
@@ -155,19 +155,19 @@
 
     <!-- Section 2: Normalized Matrix (R) -->
     <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden">
-        <div class="px-4 py-3 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#171717] dark:text-[#ededed]">Step 2: Normalized Matrix (R)</span>
-            <span class="text-[11px] font-mono text-[#888888] dark:text-[#707070]">Benefit: Xij/Max &bull; Cost: Min/Xij</span>
+        <div class="px-5 py-3.5 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
+            <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Step 2: Normalized Matrix (R)</span>
+            <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">Benefit: Xij/Max &bull; Cost: Min/Xij</span>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="border-b border-[#ebebeb] dark:border-[#262626] text-[#888888] dark:text-[#707070] font-mono text-[11px]">
-                        <th class="py-2 px-4 w-12 text-center uppercase">#</th>
-                        <th class="py-2 px-4 min-w-[180px] uppercase">Candidate</th>
+                    <tr class="border-b border-[#ebebeb] dark:border-[#262626] text-[#888888] dark:text-[#707070] font-mono text-xs">
+                        <th class="py-3 px-4 w-12 text-center uppercase">#</th>
+                        <th class="py-3 px-4 min-w-[200px] uppercase">Candidate</th>
                         @foreach($criteria as $c)
-                            <th class="py-2 px-4 text-center border-l border-[#ebebeb] dark:border-[#262626] font-sans">
+                            <th class="py-3 px-4 text-center border-l border-[#ebebeb] dark:border-[#262626] font-sans">
                                 {{ is_array($c) ? $c['name'] : $c->name }}
                             </th>
                         @endforeach
@@ -177,14 +177,14 @@
                     @foreach($sawResults as $index => $res)
                     @php $norms = $res->normalized_scores ?? []; @endphp
                     <tr class="hover:bg-[#fafafa] dark:hover:bg-[#141414]">
-                        <td class="py-2 px-4 text-center font-mono text-[#888888] dark:text-[#707070]">{{ $index + 1 }}</td>
-                        <td class="py-2 px-4 font-medium text-[#171717] dark:text-[#ededed]">{{ $res->mitra->name }}</td>
+                        <td class="py-3 px-4 text-center font-mono text-[#888888] dark:text-[#707070]">{{ $index + 1 }}</td>
+                        <td class="py-3 px-4 font-medium text-base text-[#171717] dark:text-[#ededed]">{{ $res->mitra->name }}</td>
                         @foreach($criteria as $c)
                             @php
                                 $cid = is_array($c) ? $c['id'] : $c->id;
                                 $normVal = isset($norms[$cid]) ? number_format((float) $norms[$cid], 3) : '—';
                             @endphp
-                            <td class="py-2 px-4 text-center font-mono text-[#171717] dark:text-[#ededed] border-l border-[#ebebeb] dark:border-[#262626]">
+                            <td class="py-3 px-4 text-center font-mono text-sm text-[#171717] dark:text-[#ededed] border-l border-[#ebebeb] dark:border-[#262626]">
                                 {{ $normVal }}
                             </td>
                         @endforeach
@@ -197,39 +197,39 @@
 
     <!-- Section 3: Preference Scores (V) & Rankings -->
     <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden">
-        <div class="px-4 py-3 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#171717] dark:text-[#ededed]">Step 3: Preference Scores (V) &amp; Ranking</span>
-            <span class="text-[11px] font-mono text-[#888888] dark:text-[#707070]">V_i = &Sigma; (R_ij &times; W_j)</span>
+        <div class="px-5 py-3.5 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
+            <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Step 3: Preference Scores (V) &amp; Ranking</span>
+            <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">V_i = &Sigma; (R_ij &times; W_j)</span>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="border-b border-[#ebebeb] dark:border-[#262626] text-[#888888] dark:text-[#707070] font-mono text-[11px]">
-                        <th class="py-2 px-4 w-16 text-center uppercase tracking-wider">Rank</th>
-                        <th class="py-2 px-4 min-w-[180px] uppercase tracking-wider">Candidate</th>
-                        <th class="py-2 px-4 uppercase tracking-wider">District</th>
+                    <tr class="border-b border-[#ebebeb] dark:border-[#262626] text-[#888888] dark:text-[#707070] font-mono text-xs">
+                        <th class="py-3 px-4 w-16 text-center uppercase tracking-wider">Rank</th>
+                        <th class="py-3 px-4 min-w-[200px] uppercase tracking-wider">Candidate</th>
+                        <th class="py-3 px-4 uppercase tracking-wider">District</th>
                         @foreach($criteria as $c)
-                            <th class="py-2 px-4 text-center border-l border-[#ebebeb] dark:border-[#262626] font-sans">
+                            <th class="py-3 px-4 text-center border-l border-[#ebebeb] dark:border-[#262626] font-sans">
                                 {{ is_array($c) ? $c['name'] : $c->name }} (R&times;W)
                             </th>
                         @endforeach
-                        <th class="py-2 px-4 text-right uppercase tracking-wider bg-[#fafafa] dark:bg-[#141414] font-semibold text-[#171717] dark:text-[#ededed]">V Score</th>
-                        <th class="py-2 px-4 text-center uppercase tracking-wider">Recommendation</th>
+                        <th class="py-3 px-4 text-right uppercase tracking-wider bg-[#fafafa] dark:bg-[#141414] font-semibold text-[#171717] dark:text-[#ededed]">V Score</th>
+                        <th class="py-3 px-4 text-center uppercase tracking-wider">Recommendation</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ebebeb] dark:divide-[#262626]">
                     @foreach($sawResults as $res)
                     @php $weighted = $res->weighted_scores ?? []; @endphp
                     <tr class="hover:bg-[#fafafa] dark:hover:bg-[#141414]">
-                        <td class="py-2.5 px-4 text-center font-mono font-medium text-[#171717] dark:text-[#ededed]">
+                        <td class="py-3.5 px-4 text-center font-mono font-medium text-base text-[#171717] dark:text-[#ededed]">
                             #{{ $res->rank }}
                         </td>
-                        <td class="py-2.5 px-4">
-                            <span class="font-medium text-[#171717] dark:text-[#ededed] block">{{ $res->mitra->name }}</span>
-                            <span class="text-[11px] font-mono text-[#888888] dark:text-[#707070]">{{ $res->mitra->nik }}</span>
+                        <td class="py-3.5 px-4">
+                            <span class="font-medium text-base text-[#171717] dark:text-[#ededed] block">{{ $res->mitra->name }}</span>
+                            <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">{{ $res->mitra->nik }}</span>
                         </td>
-                        <td class="py-2.5 px-4 text-[#666666] dark:text-[#a1a1a1]">
+                        <td class="py-3.5 px-4 text-[#666666] dark:text-[#a1a1a1]">
                             {{ $res->mitra->district }}
                         </td>
 
@@ -239,19 +239,19 @@
                                 $cid = is_array($c) ? $c['id'] : $c->id;
                                 $wVal = isset($weighted[$cid]) ? number_format((float) $weighted[$cid], 3) : '—';
                             @endphp
-                            <td class="py-2.5 px-4 text-center font-mono text-[#666666] dark:text-[#a1a1a1] border-l border-[#ebebeb] dark:border-[#262626]">
+                            <td class="py-3.5 px-4 text-center font-mono text-sm text-[#666666] dark:text-[#a1a1a1] border-l border-[#ebebeb] dark:border-[#262626]">
                                 {{ $wVal }}
                             </td>
                         @endforeach
 
                         <!-- Final V Score -->
-                        <td class="py-2.5 px-4 text-right font-mono font-semibold text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414]">
+                        <td class="py-3.5 px-4 text-right font-mono font-semibold text-base text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414]">
                             {{ number_format((float) $res->final_score, 3) }}
                         </td>
 
                         <!-- Recommendation Badge -->
-                        <td class="py-2.5 px-4 text-center">
-                            <span class="text-[11px] font-mono px-2 py-0.5 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#4d4d4d] dark:text-[#a1a1a1]">
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="text-xs font-mono px-2.5 py-1 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#4d4d4d] dark:text-[#a1a1a1]">
                                 {{ $res->recommendation }}
                             </span>
                         </td>
