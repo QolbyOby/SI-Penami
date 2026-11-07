@@ -61,6 +61,6 @@ class Criterion extends Model
 
     public function getWeightPercentageAttribute(): string
     {
-        return number_format(((float) $this->weight) * 100, 1, ',', '.') . '%';
+        return number_format(((float) $this->weight) * 100, 1, ',', '.').'%';
     }
 }
