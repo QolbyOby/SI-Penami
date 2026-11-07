@@ -2,24 +2,24 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header & Period Switcher -->
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-2 border-b border-[#ebebeb]">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Formulir Penilaian Mitra Dinamis</h1>
-            <p class="text-sm text-slate-500 mt-1">
-                Kolom penilaian otomatis menyesuaikan dengan jumlah dan nama kriteria yang aktif di sistem.
+            <h1 class="text-xl font-semibold tracking-tight text-[#171717]">Evaluasi Nilai Mitra (Matriks X)</h1>
+            <p class="text-xs text-[#888888] mt-0.5">
+                Dynamic scoring matrix. Input values conform to active criteria in real time.
             </p>
         </div>
 
         <!-- Period Selector -->
-        <div class="flex items-center gap-3">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Periode:</span>
-            <form method="GET" action="{{ route('evaluations.index') }}" class="flex items-center gap-2">
+        <div class="flex items-center gap-2">
+            <span class="text-xs text-[#888888] font-mono">Period:</span>
+            <form method="GET" action="{{ route('evaluations.index') }}">
                 <select name="period_id" onchange="this.form.submit()"
-                    class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 bg-white shadow-xs focus:ring-2 focus:ring-sky-500">
+                    class="h-8 px-2.5 rounded-md border border-[#ebebeb] text-xs font-medium text-[#171717] bg-white focus:outline-none focus:border-black">
                     @foreach($periods as $p)
                         <option value="{{ $p->id }}" {{ $p->id == $period->id ? 'selected' : '' }}>
-                            {{ $p->name }} {{ $p->status === 'open' ? '(Aktif)' : '(Ditutup)' }}
+                            {{ $p->name }} {{ $p->status === 'open' ? '(Active)' : '(Closed)' }}
                         </option>
                     @endforeach
                 </select>
@@ -27,130 +27,99 @@
         </div>
     </div>
 
-    <!-- Progress & Action Bar -->
-    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold shrink-0">
-                📊
-            </div>
-            <div>
-                <div class="text-xs font-semibold text-slate-500">Kelengkapan Data Penilaian</div>
-                <div class="text-sm font-bold text-slate-900">
-                    {{ $mitraWithCompleteScores }} dari {{ $totalMitras }} Mitra memiliki nilai lengkap
-                </div>
-            </div>
+    <!-- Action Toolbar (Vercel Bar) -->
+    <div class="bg-white rounded-lg p-3 border border-[#ebebeb] shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs">
+            <span class="text-[#888888]">Completeness:</span>
+            <span class="font-mono font-medium text-[#171717]">
+                {{ $mitraWithCompleteScores }} / {{ $totalMitras }} complete
+            </span>
+            <span class="text-[#ebebeb]">&bull;</span>
+            <span class="text-[#888888]">Criteria:</span>
+            <span class="font-mono text-[#0070f3]">{{ $criteria->count() }} active</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <!-- Download Template Button -->
             <a href="{{ route('evaluations.template', $period) }}"
-                class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
-                <span>📥 Unduh Template CSV</span>
+                class="h-8 px-2.5 rounded-md border border-[#ebebeb] bg-white hover:bg-[#fafafa] text-xs font-medium text-[#4d4d4d] flex items-center transition">
+                Download CSV
             </a>
 
-            <!-- Import CSV Button -->
             <button type="button" onclick="document.getElementById('import-eval-modal').classList.remove('hidden')"
-                class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
-                <span>📤 Import Nilai CSV</span>
+                class="h-8 px-2.5 rounded-md border border-[#ebebeb] bg-white hover:bg-[#fafafa] text-xs font-medium text-[#4d4d4d] flex items-center transition">
+                Import CSV
             </button>
 
-            <!-- Calculate Button -->
+            <button type="submit" form="eval-form"
+                class="h-8 px-3 rounded-md border border-[#ebebeb] bg-white hover:bg-[#fafafa] text-xs font-medium text-[#171717] transition">
+                Save Changes
+            </button>
+
             <form action="{{ route('calculations.process', $period) }}" method="POST">
                 @csrf
                 <button type="submit"
-                    class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span>Hitung Perangkingan SAW</span>
+                    class="h-8 px-3.5 rounded-md bg-black hover:bg-neutral-800 text-white text-xs font-medium transition">
+                    Run SAW &rarr;
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Scoring Form & Matrix Table -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <!-- Dynamic Scoring Grid -->
+    <div class="bg-white rounded-lg border border-[#ebebeb] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden">
         <form action="{{ route('evaluations.store-bulk') }}" method="POST" id="eval-form">
             @csrf
             <input type="hidden" name="evaluation_period_id" value="{{ $period->id }}">
 
-            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/60">
-                <div>
-                    <h3 class="font-bold text-base text-slate-900">Matriks Input Nilai (Matriks X)</h3>
-                    <p class="text-xs text-slate-500">
-                        Isi nilai untuk setiap kriteria (minimal angka 1 s/d 100). Tekan tombol <strong>Simpan Perubahan</strong> untuk menyimpan.
-                    </p>
-                </div>
-                <button type="submit"
-                    class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm shadow-sky-600/30 flex items-center justify-center gap-2 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
-                    </svg>
-                    <span>Simpan Perubahan Nilai</span>
-                </button>
-            </div>
-
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
-                            <th class="py-3 px-3 w-12 text-center font-bold">No</th>
-                            <th class="py-3 px-3 min-w-[200px] font-bold">Nama Mitra & Wilayah</th>
+                        <tr class="border-b border-[#ebebeb] text-[#888888] font-mono text-[11px] bg-[#fafafa]">
+                            <th class="py-2.5 px-3 w-12 text-center uppercase tracking-wider">#</th>
+                            <th class="py-2.5 px-3 min-w-[200px] uppercase tracking-wider">Mitra Candidate</th>
 
                             <!-- Dynamic Criteria Headers -->
                             @foreach($criteria as $c)
-                            <th class="py-3 px-3 min-w-[170px] border-l border-slate-200">
+                            <th class="py-2 px-3 min-w-[150px] border-l border-[#ebebeb]">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-bold text-slate-900">{{ $c->name }}</span>
-                                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">
-                                        {{ $c->weight_percentage }}
-                                    </span>
+                                    <span class="font-medium text-[#171717] font-sans text-xs truncate">{{ $c->name }}</span>
+                                    <span class="text-[10px] font-mono text-[#0070f3] ml-1">{{ $c->weight_percentage }}</span>
                                 </div>
-                                <div class="mt-1">
-                                    @if($c->attribute === 'benefit')
-                                        <span class="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                                            🟢 Tinggi = Baik
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 text-[10px] text-amber-700 font-semibold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                                            🟠 Rendah = Baik
-                                        </span>
-                                    @endif
-                                </div>
+                                <span class="text-[10px] text-[#888888] font-mono block">
+                                    {{ $c->attribute === 'benefit' ? 'Tinggi=Baik' : 'Rendah=Baik' }}
+                                </span>
                             </th>
                             @endforeach
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-[#ebebeb]">
                         @forelse($mitras as $index => $mitra)
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-3 text-center font-mono text-slate-400">
+                        <tr class="hover:bg-[#fafafa] transition">
+                            <td class="py-2.5 px-3 text-center font-mono text-[#888888]">
                                 {{ $mitras->firstItem() + $index }}
                             </td>
-                            <td class="py-3 px-3">
-                                <div class="font-bold text-slate-900">{{ $mitra->name }}</div>
-                                <div class="text-[11px] text-slate-400 font-mono">{{ $mitra->nik }} &bull; {{ $mitra->district }}</div>
+                            <td class="py-2.5 px-3">
+                                <span class="font-medium text-[#171717] block">{{ $mitra->name }}</span>
+                                <span class="text-[11px] font-mono text-[#888888]">{{ $mitra->district }}</span>
                             </td>
 
-                            <!-- Dynamic Score Inputs -->
+                            <!-- Score Inputs -->
                             @foreach($criteria as $c)
                             @php
                                 $currentScore = $evaluations[$mitra->id][$c->id]->score ?? '';
                             @endphp
-                            <td class="py-2.5 px-3 border-l border-slate-100">
+                            <td class="py-1.5 px-3 border-l border-[#ebebeb]">
                                 <input type="number" step="0.01" min="1" max="100"
                                     name="scores[{{ $mitra->id }}][{{ $c->id }}]"
                                     value="{{ old("scores.{$mitra->id}.{$c->id}", $currentScore) }}"
-                                    placeholder="Skor..."
-                                    class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono font-semibold text-slate-900 text-center bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                                    class="w-full h-8 px-2 rounded border border-[#ebebeb] font-mono text-xs text-center text-[#171717] bg-white focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition">
                             </td>
                             @endforeach
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="{{ 2 + $criteria->count() }}" class="py-12 text-center text-slate-400">
-                                Belum ada data mitra aktif. Silakan tambahkan data mitra terlebih dahulu.
+                            <td colspan="{{ 2 + $criteria->count() }}" class="py-8 text-center text-xs text-[#888888]">
+                                No active mitras found.
                             </td>
                         </tr>
                         @endforelse
@@ -159,7 +128,7 @@
             </div>
 
             @if($mitras->hasPages())
-            <div class="p-4 border-t border-slate-200">
+            <div class="p-3 border-t border-[#ebebeb] bg-[#fafafa]">
                 {{ $mitras->links() }}
             </div>
             @endif
@@ -167,34 +136,30 @@
     </div>
 
     <!-- Import Evaluation CSV Modal -->
-    <div id="import-eval-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                <h3 class="font-bold text-lg text-slate-900">Import Nilai Evaluasi (CSV)</h3>
-                <button type="button" onclick="document.getElementById('import-eval-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">✕</button>
+    <div id="import-eval-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full shadow-lg border border-[#ebebeb] space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-[#ebebeb]">
+                <h3 class="text-sm font-semibold text-[#171717]">Import Scores from CSV</h3>
+                <button type="button" onclick="document.getElementById('import-eval-modal').classList.add('hidden')" class="text-[#888888] hover:text-black">✕</button>
             </div>
 
-            <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-                Unggah file CSV dengan kolom nilai yang sesuai kriteria aktif pada periode ini.
-            </p>
-
-            <form action="{{ route('evaluations.import') }}" method="POST" enctype="multipart/form-data" class="mt-5 space-y-4">
+            <form action="{{ route('evaluations.import') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <input type="hidden" name="evaluation_period_id" value="{{ $period->id }}">
 
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Pilih File CSV Nilai</label>
+                    <label class="block text-xs font-medium text-[#4d4d4d] mb-1.5">Select CSV File</label>
                     <input type="file" name="csv_file" accept=".csv,.txt" required
-                        class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 border border-slate-300 rounded-xl p-1.5">
+                        class="w-full text-xs text-[#4d4d4d] file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#ebebeb] file:text-xs file:font-medium file:bg-white file:text-[#171717] hover:file:bg-[#fafafa] border border-[#ebebeb] rounded-md p-1 bg-white">
                 </div>
 
-                <div class="pt-3 flex items-center justify-end gap-2">
+                <div class="pt-2 flex items-center justify-end gap-2 border-t border-[#ebebeb]">
                     <button type="button" onclick="document.getElementById('import-eval-modal').classList.add('hidden')"
-                        class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
-                        Batal
+                        class="h-8 px-3 rounded-md border border-[#ebebeb] text-[#666666] text-xs font-medium hover:bg-[#fafafa]">
+                        Cancel
                     </button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs">
-                        Import Nilai
+                    <button type="submit" class="h-8 px-3.5 rounded-md bg-black hover:bg-neutral-800 text-white text-xs font-medium">
+                        Upload &amp; Import
                     </button>
                 </div>
             </form>

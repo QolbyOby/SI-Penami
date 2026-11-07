@@ -1,188 +1,145 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6">
-    <!-- Header -->
-    <div class="flex items-center justify-between">
+<div class="max-w-2xl mx-auto space-y-6">
+    <div class="flex items-center justify-between pb-2 border-b border-[#ebebeb]">
         <div>
-            <a href="{{ route('criteria.index') }}" class="inline-flex items-center gap-1.5 text-xs text-sky-600 hover:text-sky-700 font-semibold mb-2 transition">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                </svg>
-                <span>Kembali ke Daftar Kriteria</span>
-            </a>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-                {{ $isEdit ? 'Ubah Kriteria Penilaian' : 'Tambah Kriteria Penilaian Baru' }}
+            <h1 class="text-xl font-semibold tracking-tight text-[#171717]">
+                {{ $isEdit ? 'Edit Criterion' : 'New Criterion' }}
             </h1>
-            <p class="text-sm text-slate-500 mt-1">
-                Isi form di bawah ini. Anda tidak perlu memasukkan kode atau menghitung bobot manual; sistem akan menghitungnya secara otomatis.
+            <p class="text-xs text-[#888888] mt-0.5">
+                Define the criterion name, priority ranking for ROC, and measurement direction.
             </p>
         </div>
+        <a href="{{ route('criteria.index') }}" class="text-xs font-medium text-[#666666] hover:text-black transition">
+            &larr; Back
+        </a>
     </div>
 
-    <!-- Main Form Card -->
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs">
-        <form action="{{ $isEdit ? route('criteria.update', $criterion) : route('criteria.store') }}" method="POST" class="space-y-6">
+    <!-- Main Card -->
+    <div class="bg-white rounded-lg p-6 border border-[#ebebeb] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <form action="{{ $isEdit ? route('criteria.update', $criterion) : route('criteria.store') }}" method="POST" class="space-y-5">
             @csrf
             @if($isEdit)
                 @method('PUT')
             @endif
 
-            <!-- 1. Nama Kriteria -->
+            <!-- 1. Name -->
             <div>
-                <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Nama Kriteria <span class="text-rose-500">*</span>
+                <label for="name" class="block text-xs font-medium text-[#4d4d4d] mb-1.5">
+                    Criterion Name <span class="text-[#ee0000]">*</span>
                 </label>
                 <input type="text" id="name" name="name" value="{{ old('name', $criterion->name) }}" required
-                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-900 transition"
-                    placeholder="Contoh: Kualitas & Kelengkapan Data Hasil Survei">
-                <p class="text-xs text-slate-400 mt-1.5">Nama aspek atau indikator kinerja yang dinilai dari mitra statistik.</p>
+                    class="w-full h-10 px-3 rounded-md border border-[#ebebeb] text-sm text-[#171717] bg-white placeholder-[#888888] focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition"
+                    placeholder="e.g. Kualitas & Kelengkapan Data">
             </div>
 
-            <!-- 2. Prioritas Kepentingan (ROC) -->
+            <!-- 2. Priority Rank (ROC) -->
             <div>
-                <label for="priority_rank" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Tingkat Kepentingan / Urutan Prioritas <span class="text-rose-500">*</span>
+                <label for="priority_rank" class="block text-xs font-medium text-[#4d4d4d] mb-1.5">
+                    Priority Order (ROC Rank) <span class="text-[#ee0000]">*</span>
                 </label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                    <select id="priority_rank" name="priority_rank" required
-                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-900 bg-white transition">
-                        @for($p = 1; $p <= $maxPriority; $p++)
-                            <option value="{{ $p }}" {{ old('priority_rank', $criterion->priority_rank) == $p ? 'selected' : '' }}>
-                                Prioritas #{{ $p }} {{ $p === 1 ? '— (Paling Utama / Tertinggi)' : ($p === 2 ? '— (Penting Kedua)' : '') }}
-                            </option>
-                        @endfor
-                    </select>
-
-                    <div class="p-3 rounded-xl bg-sky-50 border border-sky-100 text-xs text-sky-900">
-                        <span class="font-bold">✨ Otomatis ROC:</span> Prioritas #1 akan otomatis memperoleh porsi bobot persentase terbesar dari total 100%.
-                    </div>
-                </div>
+                <select id="priority_rank" name="priority_rank" required
+                    class="w-full h-10 px-3 rounded-md border border-[#ebebeb] text-sm text-[#171717] bg-white focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition font-mono">
+                    @for($p = 1; $p <= $maxPriority; $p++)
+                        <option value="{{ $p }}" {{ old('priority_rank', $criterion->priority_rank) == $p ? 'selected' : '' }}>
+                            #{{ $p }} {{ $p === 1 ? '— Highest Priority (Largest Weight)' : '' }}
+                        </option>
+                    @endfor
+                </select>
+                <p class="text-[11px] text-[#888888] font-mono mt-1">Weight will be recalculated automatically using the ROC formula.</p>
             </div>
 
-            <!-- 3. Sifat Penilaian (Visual Radio Cards - Menggantikan Benefit/Cost) -->
+            <!-- 3. Direction (Segmented Radio) -->
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Sifat Penilaian (Arah Pengaruh Angka) <span class="text-rose-500">*</span>
+                <label class="block text-xs font-medium text-[#4d4d4d] mb-1.5">
+                    Evaluation Direction <span class="text-[#ee0000]">*</span>
                 </label>
-                <p class="text-xs text-slate-500 mb-3">Tentukan bagaimana angka nilai yang diberikan akan mempengaruhi kelayakan mitra:</p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Option 1: Benefit -->
-                    <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition select-none group has-checked:border-emerald-500 has-checked:bg-emerald-50/40 border-slate-200 hover:border-slate-300">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                                🟢 TINGGI = BAIK
-                            </span>
-                            <input type="radio" name="attribute" value="benefit" {{ old('attribute', $criterion->attribute) === 'benefit' ? 'checked' : '' }}
-                                class="w-4 h-4 text-emerald-600 focus:ring-emerald-500 border-slate-300">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-sm">Semakin TINGGI Semakin Baik</h4>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                            Pilih ini jika nilai angka yang <strong>besar</strong> menunjukkan prestasi atau kinerja yang bagus.
-                        </p>
-                        <div class="mt-3 text-[11px] font-medium text-emerald-700 bg-white/80 p-2 rounded-lg border border-emerald-100">
-                            Contoh: Kualitas Data, Kecepatan, Kedisiplinan, Attitude.
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex items-center gap-2.5 p-3 rounded-md border cursor-pointer transition select-none has-checked:border-black has-checked:bg-[#fafafa] border-[#ebebeb] hover:border-[#a1a1a1]">
+                        <input type="radio" name="attribute" value="benefit" {{ old('attribute', $criterion->attribute) === 'benefit' ? 'checked' : '' }}
+                            class="w-4 h-4 text-black focus:ring-black border-[#ebebeb]">
+                        <div>
+                            <span class="text-xs font-medium text-[#171717] block">Tinggi = Baik (Benefit)</span>
+                            <span class="text-[11px] text-[#888888]">Higher values earn higher scores</span>
                         </div>
                     </label>
 
-                    <!-- Option 2: Cost -->
-                    <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition select-none group has-checked:border-amber-500 has-checked:bg-amber-50/40 border-slate-200 hover:border-slate-300">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                                🟠 RENDAH = BAIK
-                            </span>
-                            <input type="radio" name="attribute" value="cost" {{ old('attribute', $criterion->attribute) === 'cost' ? 'checked' : '' }}
-                                class="w-4 h-4 text-amber-600 focus:ring-amber-500 border-slate-300">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-sm">Semakin RENDAH Semakin Baik</h4>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                            Pilih ini jika nilai angka yang <strong>kecil / sedikit</strong> justru menandakan kinerja yang lebih baik.
-                        </p>
-                        <div class="mt-3 text-[11px] font-medium text-amber-700 bg-white/80 p-2 rounded-lg border border-amber-100">
-                            Contoh: Jumlah Kesalahan/Error Data, Jumlah Hari Terlambat.
+                    <label class="flex items-center gap-2.5 p-3 rounded-md border cursor-pointer transition select-none has-checked:border-black has-checked:bg-[#fafafa] border-[#ebebeb] hover:border-[#a1a1a1]">
+                        <input type="radio" name="attribute" value="cost" {{ old('attribute', $criterion->attribute) === 'cost' ? 'checked' : '' }}
+                            class="w-4 h-4 text-black focus:ring-black border-[#ebebeb]">
+                        <div>
+                            <span class="text-xs font-medium text-[#171717] block">Rendah = Baik (Cost)</span>
+                            <span class="text-[11px] text-[#888888]">Lower values (errors, delays) are preferred</span>
                         </div>
                     </label>
                 </div>
             </div>
 
-            <!-- 4. Keterangan / Petunjuk Penilaian -->
+            <!-- 4. Description -->
             <div>
-                <label for="description" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Petunjuk Cara Menilai (Opsional)
+                <label for="description" class="block text-xs font-medium text-[#4d4d4d] mb-1.5">
+                    Description (Optional)
                 </label>
-                <textarea id="description" name="description" rows="3"
-                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-900 transition"
-                    placeholder="Contoh: Berikan skor 1-100 berdasarkan hasil verifikasi pengawas tim survei...">{{ old('description', $criterion->description) }}</textarea>
+                <textarea id="description" name="description" rows="2"
+                    class="w-full p-3 rounded-md border border-[#ebebeb] text-xs text-[#171717] bg-white placeholder-[#888888] focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition"
+                    placeholder="Brief evaluation guideline...">{{ old('description', $criterion->description) }}</textarea>
             </div>
 
-            <!-- 5. Status Aktif -->
-            <div class="pt-2">
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" name="is_active" value="1" {{ old('is_active', $criterion->is_active ?? true) ? 'checked' : '' }}
-                        class="w-5 h-5 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
-                    <div>
-                        <span class="text-sm font-semibold text-slate-900">Aktifkan Kriteria Ini</span>
-                        <p class="text-xs text-slate-500">Kriteria aktif akan diikutsertakan dalam pembobotan ROC dan formulir penilaian.</p>
-                    </div>
-                </label>
+            <!-- 5. Status -->
+            <div class="flex items-center gap-2 pt-1">
+                <input type="checkbox" id="is_active" name="is_active" value="1" {{ old('is_active', $criterion->is_active ?? true) ? 'checked' : '' }}
+                    class="w-4 h-4 rounded border-[#ebebeb] text-black focus:ring-black">
+                <label for="is_active" class="text-xs text-[#4d4d4d] cursor-pointer">Active criterion</label>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a href="{{ route('criteria.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
-                    Batal
+            <div class="pt-4 border-t border-[#ebebeb] flex items-center justify-end gap-2">
+                <a href="{{ route('criteria.index') }}" class="h-9 px-3.5 rounded-md border border-[#ebebeb] bg-white text-xs font-medium text-[#4d4d4d] hover:bg-[#fafafa] transition flex items-center">
+                    Cancel
                 </a>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm shadow-sky-600/30 transition">
-                    {{ $isEdit ? 'Simpan Perubahan' : 'Tambahkan Kriteria' }}
+                <button type="submit" class="h-9 px-4 rounded-md bg-black hover:bg-neutral-800 text-white text-xs font-medium transition">
+                    {{ $isEdit ? 'Save Changes' : 'Create Criterion' }}
                 </button>
             </div>
         </form>
     </div>
 
     @if($isEdit)
-    <!-- Sub-Criteria Section (Guidelines) -->
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
-        <div>
-            <h3 class="font-bold text-base text-slate-900">Panduan Skala Nilai (Sub-Kriteria)</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Definisikan pilihan skala penilaian agar penilai memiliki acuan seragam saat memberi nilai.</p>
-        </div>
+    <!-- Sub-criteria Guidelines -->
+    <div class="bg-white rounded-lg p-5 border border-[#ebebeb] shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-3">
+        <h3 class="text-sm font-semibold text-[#171717]">Sub-Criteria Scale Guidelines</h3>
 
-        <!-- Add Sub-criteria Form -->
-        <form action="{{ route('criteria.sub-criteria.store', $criterion) }}" method="POST" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end p-4 rounded-2xl bg-slate-50 border border-slate-200">
+        <form action="{{ route('criteria.sub-criteria.store', $criterion) }}" method="POST" class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end pt-1">
             @csrf
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Skala</label>
-                <input type="text" name="label" required placeholder="Contoh: Sangat Baik (90-100)"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-sky-500">
+                <label class="block text-[11px] font-medium text-[#666666] mb-1">Scale Label</label>
+                <input type="text" name="label" required placeholder="e.g. Sangat Baik"
+                    class="w-full h-8 px-2.5 rounded-md border border-[#ebebeb] text-xs text-[#171717] bg-white focus:outline-none focus:border-black">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nilai Angka (Wajib > 0)</label>
-                <input type="number" step="0.01" min="0.01" name="value" required placeholder="Contoh: 100"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-sky-500">
+                <label class="block text-[11px] font-medium text-[#666666] mb-1">Score Value (&gt; 0)</label>
+                <input type="number" step="0.01" min="0.01" name="value" required placeholder="100"
+                    class="w-full h-8 px-2.5 rounded-md border border-[#ebebeb] text-xs font-mono text-[#171717] bg-white focus:outline-none focus:border-black">
             </div>
-            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-                + Tambah Panduan
+            <button type="submit" class="h-8 px-3 rounded-md bg-black text-white text-xs font-medium hover:bg-neutral-800 transition">
+                + Add Rule
             </button>
         </form>
 
-        <!-- Sub-criteria List -->
-        <div class="divide-y divide-slate-100">
-            @forelse($criterion->subCriteria as $sub)
-            <div class="py-2.5 flex items-center justify-between text-xs">
-                <span class="font-medium text-slate-800">{{ $sub->label }}</span>
+        <div class="divide-y divide-[#ebebeb] pt-2">
+            @foreach($criterion->subCriteria as $sub)
+            <div class="py-2 flex items-center justify-between text-xs">
+                <span class="text-[#171717]">{{ $sub->label }}</span>
                 <div class="flex items-center gap-3">
-                    <span class="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">{{ $sub->value }}</span>
-                    <form action="{{ route('sub-criteria.destroy', $sub) }}" method="POST" onsubmit="return confirm('Hapus panduan ini?')">
+                    <span class="font-mono text-xs text-[#888888]">{{ $sub->value }}</span>
+                    <form action="{{ route('sub-criteria.destroy', $sub) }}" method="POST" onsubmit="return confirm('Delete scale?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-slate-400 hover:text-rose-600 transition">✕</button>
+                        <button type="submit" class="text-[#ee0000] text-xs hover:underline">Remove</button>
                     </form>
                 </div>
             </div>
-            @empty
-            <p class="text-xs text-slate-400 py-2">Belum ada panduan sub-kriteria. Form penilaian akan menerima input angka bebas.</p>
-            @endforelse
+            @endforeach
         </div>
     </div>
     @endif
