@@ -99,13 +99,13 @@
     </header>
 
     <!-- Mobile Sidebar Drawer Backdrop -->
-    <div id="mobile-sidebar-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+    <div id="mobile-sidebar-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden transition-opacity"></div>
 
     <!-- App Shell Wrapper (Sidebar + Main) -->
-    <div class="flex min-h-screen">
+    <div class="min-h-screen flex">
 
         <!-- Sidebar Navigation (Desktop Fixed & Mobile Drawer) -->
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#0a0a0a] border-r border-[#ebebeb] dark:border-[#262626] flex flex-col justify-between transition-transform duration-200 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:h-screen lg:shrink-0 select-none">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 lg:z-30 w-64 bg-white dark:bg-[#0a0a0a] border-r border-[#ebebeb] dark:border-[#262626] flex flex-col justify-between transition-transform duration-200 ease-in-out -translate-x-full lg:translate-x-0 select-none">
             
             <!-- Sidebar Header & Brand -->
             <div class="shrink-0">
@@ -270,10 +270,10 @@
         </aside>
 
         <!-- Main Workspace Area -->
-        <div class="flex-1 min-w-0 flex flex-col min-h-screen bg-[#fafafa] dark:bg-[#000000]">
+        <div class="flex-1 w-full min-w-0 flex flex-col min-h-screen lg:pl-64 bg-[#fafafa] dark:bg-[#000000]">
             
-            <!-- Desktop Topbar Breadcrumb Header -->
-            <header class="hidden lg:flex items-center justify-between h-14 px-8 bg-white dark:bg-[#0a0a0a] border-b border-[#ebebeb] dark:border-[#262626]">
+            <!-- Desktop Topbar Breadcrumb Header (Sticky Top with Backdrop Blur) -->
+            <header class="hidden lg:flex sticky top-0 z-20 items-center justify-between h-14 px-8 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#ebebeb] dark:border-[#262626]">
                 <div class="flex items-center gap-2.5 text-sm">
                     <span class="text-[#888888] dark:text-[#707070]">SI-PENAMI</span>
                     <span class="text-[#ebebeb] dark:text-[#333333]">/</span>
