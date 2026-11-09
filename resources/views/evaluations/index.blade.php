@@ -85,9 +85,12 @@
                                     <span class="font-medium text-[#171717] dark:text-[#ededed] font-sans text-sm truncate">{{ $c->name }}</span>
                                     <span class="text-xs font-mono text-[#0070f3] ml-1">{{ $c->weight_percentage }}</span>
                                 </div>
-                                <span class="text-xs text-[#888888] dark:text-[#707070] font-mono block mt-0.5">
-                                    {{ $c->attribute === 'benefit' ? 'Tinggi=Baik' : 'Rendah=Baik' }}
-                                </span>
+                                <div class="flex items-center justify-between text-xs text-[#888888] dark:text-[#707070] font-mono mt-0.5">
+                                    <span>{{ $c->attribute === 'benefit' ? 'Tinggi=Baik' : 'Rendah=Baik' }}</span>
+                                    @if($c->min_score !== null)
+                                        <span class="text-[#ee0000] font-medium" title="Batas Nilai Minimum Kelulusan">&ge;{{ number_format((float) $c->min_score, 0) }}</span>
+                                    @endif
+                                </div>
                             </th>
                             @endforeach
                         </tr>
@@ -107,12 +110,26 @@
                             @foreach($criteria as $c)
                             @php
                                 $currentScore = $evaluations[$mitra->id][$c->id]->score ?? '';
+                                $val = old("scores.{$mitra->id}.{$c->id}", $currentScore);
+                                $minThreshold = (float) ($c->min_score ?? 60);
+                                $isFailing = $val !== '' && $val !== null && (
+                                    ($c->attribute === 'benefit' && (float)$val < $minThreshold) ||
+                                    ($c->attribute === 'cost' && $c->min_score !== null && (float)$val > $minThreshold)
+                                );
                             @endphp
-                            <td class="py-2 px-3.5 border-l border-[#ebebeb] dark:border-[#262626]">
-                                <input type="number" step="0.01" min="1" max="100"
-                                    name="scores[{{ $mitra->id }}][{{ $c->id }}]"
-                                    value="{{ old("scores.{$mitra->id}.{$c->id}", $currentScore) }}"
-                                    class="w-full h-9 px-2.5 rounded border border-[#ebebeb] dark:border-[#262626] font-mono text-sm text-center text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition">
+                            <td class="py-2 px-3.5 border-l border-[#ebebeb] dark:border-[#262626] {{ $isFailing ? 'bg-[#f7d4d6]/20 dark:bg-[#ee0000]/10' : '' }}">
+                                <div class="relative">
+                                    <input type="number" step="0.01" min="1" max="100"
+                                        name="scores[{{ $mitra->id }}][{{ $c->id }}]"
+                                        value="{{ $val }}"
+                                        data-min-score="{{ $minThreshold }}"
+                                        data-attribute="{{ $c->attribute }}"
+                                        oninput="checkScoreThreshold(this)"
+                                        class="w-full h-9 px-2.5 rounded border font-mono text-sm text-center transition focus:outline-none {{ $isFailing ? 'border-[#ee0000] text-[#ee0000] bg-[#f7d4d6]/30 dark:bg-[#ee0000]/20 focus:border-[#ee0000] focus:ring-1 focus:ring-[#ee0000]' : 'border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white' }}">
+                                    @if($isFailing)
+                                        <span class="text-[10px] font-mono text-[#ee0000] block text-center mt-0.5">&lt; min ({{ $minThreshold }})</span>
+                                    @endif
+                                </div>
                             </td>
                             @endforeach
                         </tr>
@@ -166,4 +183,19 @@
         </div>
     </div>
 </div>
+
+<script>
+function checkScoreThreshold(el) {
+    const val = parseFloat(el.value);
+    const min = parseFloat(el.dataset.minScore);
+    const attr = el.dataset.attribute;
+    const isFail = !isNaN(val) && (attr === 'benefit' ? val < min : val > min);
+    
+    if (isFail) {
+        el.className = 'w-full h-9 px-2.5 rounded border font-mono text-sm text-center transition focus:outline-none border-[#ee0000] text-[#ee0000] bg-[#f7d4d6]/30 dark:bg-[#ee0000]/20 focus:border-[#ee0000] focus:ring-1 focus:ring-[#ee0000]';
+    } else {
+        el.className = 'w-full h-9 px-2.5 rounded border font-mono text-sm text-center transition focus:outline-none border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white';
+    }
+}
+</script>
 @endsection

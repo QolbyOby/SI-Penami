@@ -12,7 +12,9 @@ class MitraController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Mitra::query();
+        $query = Mitra::query()
+            ->withCount('sawResults')
+            ->withAvg('sawResults', 'final_score');
 
         if ($request->filled('search')) {
             $search = $request->string('search')->trim();
@@ -44,6 +46,24 @@ class MitraController extends Controller
         $totalAll = Mitra::query()->count();
 
         return view('mitras.index', compact('mitras', 'districts', 'totalActive', 'totalAll'));
+    }
+
+    public function show(Mitra $mitra): View
+    {
+        $mitra->load([
+            'sawResults' => function ($q) {
+                $q->with('evaluationPeriod')->orderByDesc('calculated_at');
+            },
+            'evaluations.criterion',
+            'evaluations.evaluationPeriod',
+        ]);
+
+        $evaluationsByPeriod = $mitra->evaluations->groupBy('evaluation_period_id');
+        $periodsCount = $mitra->sawResults->count();
+        $avgScore = $periodsCount > 0 ? round((float) $mitra->sawResults->avg('final_score'), 3) : null;
+        $passedCount = $mitra->sawResults->where('status', 'passed')->count();
+
+        return view('mitras.show', compact('mitra', 'evaluationsByPeriod', 'periodsCount', 'avgScore', 'passedCount'));
     }
 
     public function create(): View

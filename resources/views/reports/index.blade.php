@@ -70,6 +70,7 @@
                         <th class="py-3 px-4 w-40">NIK</th>
                         <th class="py-3 px-4">Name</th>
                         <th class="py-3 px-4">District</th>
+                        <th class="py-3 px-4 text-center w-44">Status Syarat Min</th>
                         <th class="py-3 px-4 text-right">V Score</th>
                         <th class="py-3 px-4 text-center w-44">Recommendation</th>
                     </tr>
@@ -89,18 +90,36 @@
                         <td class="py-3.5 px-4 text-[#666666] dark:text-[#a1a1a1]">
                             {{ $res->mitra->district }}
                         </td>
+                        <td class="py-3.5 px-4 text-center">
+                            @if($res->status === 'passed')
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#171717] dark:text-[#ededed]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#0070f3]"></span>
+                                    Memenuhi Syarat
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border border-[#ee0000]/30 bg-[#f7d4d6]/30 dark:bg-[#ee0000]/10 text-[#ee0000] font-medium" title="{{ implode(', ', $res->failed_criteria_notes ?? []) }}">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#ee0000]"></span>
+                                    Gugur Syarat Min
+                                </span>
+                                @if(!empty($res->failed_criteria_notes))
+                                    <span class="text-[10px] text-[#ee0000] font-mono block mt-0.5 truncate max-w-[200px]" title="{{ implode(', ', $res->failed_criteria_notes) }}">
+                                        {{ implode(', ', $res->failed_criteria_notes) }}
+                                    </span>
+                                @endif
+                            @endif
+                        </td>
                         <td class="py-3.5 px-4 text-right font-mono font-semibold text-base text-[#171717] dark:text-[#ededed]">
                             {{ number_format((float) $res->final_score, 3) }}
                         </td>
                         <td class="py-3.5 px-4 text-center">
-                            <span class="text-xs font-mono px-2.5 py-1 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#4d4d4d] dark:text-[#a1a1a1]">
+                            <span class="text-xs font-mono px-2.5 py-1 rounded border {{ $res->status === 'failed_minimum' ? 'border-[#ee0000]/30 text-[#ee0000] bg-[#f7d4d6]/20 dark:bg-[#ee0000]/10' : 'border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#4d4d4d] dark:text-[#a1a1a1]' }}">
                                 {{ $res->recommendation }}
                             </span>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="py-10 text-center text-sm text-[#888888] dark:text-[#707070]">
+                        <td colspan="7" class="py-10 text-center text-sm text-[#888888] dark:text-[#707070]">
                             No ranking data available for this query.
                         </td>
                     </tr>

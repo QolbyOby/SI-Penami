@@ -43,6 +43,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Kualitas & Kelengkapan Isian Data',
             'priority_rank' => 1,
             'attribute' => 'benefit',
+            'min_score' => 65.00,
             'is_active' => true,
             'description' => 'Tingkat akurasi data kuesioner survei, konsistensi jawaban responden, serta kelengkapan seluruh rincian pertanyaan.',
         ]);
@@ -51,6 +52,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Kapabilitas & Pemahaman Konsep Statistik',
             'priority_rank' => 2,
             'attribute' => 'benefit',
+            'min_score' => 60.00,
             'is_active' => true,
             'description' => 'Kemampuan memahami SOP wawancara BPS, penguasaan definisi operasional kuesioner, dan pengoperasian aplikasi CAPI (FASIH).',
         ]);
@@ -59,6 +61,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Kedisiplinan & Sikap Kerja (Attitude)',
             'priority_rank' => 3,
             'attribute' => 'benefit',
+            'min_score' => 70.00,
             'is_active' => true,
             'description' => 'Ketepatan waktu penyerahan dokumen, kepatuhan jadwal lapangan, koordinasi dengan Pengawas (PML), serta etika kepada responden.',
         ]);
@@ -67,6 +70,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Tingkat Kesalahan / Error Isian Dokumen',
             'priority_rank' => 4,
             'attribute' => 'cost',
+            'min_score' => 8.00,
             'is_active' => true,
             'description' => 'Jumlah temuan eror/anomali data saat proses editing-coding dan validasi sistem (nilai kecil menunjukkan kualitas tinggi).',
         ]);

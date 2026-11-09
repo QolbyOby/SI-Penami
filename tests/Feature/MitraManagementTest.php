@@ -76,3 +76,46 @@ test('can import mitras from csv', function () {
     $this->assertDatabaseHas('mitras', ['nik' => '3201010000000010']);
     $this->assertDatabaseHas('mitras', ['nik' => '3201010000000011']);
 });
+
+test('admin can view mitra history and multi-event performance track record', function () {
+    $mitra = Mitra::create([
+        'nik' => '3201010000000099',
+        'name' => 'Ahmad Multievent',
+        'district' => 'Cibinong',
+    ]);
+
+    $p1 = \App\Models\EvaluationPeriod::create(['name' => 'Susenas Maret 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'closed']);
+    $p2 = \App\Models\EvaluationPeriod::create(['name' => 'Sakernas Agustus 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'open']);
+
+    \App\Models\SawResult::create([
+        'evaluation_period_id' => $p1->id,
+        'mitra_id' => $mitra->id,
+        'normalized_scores' => [],
+        'weighted_scores' => [],
+        'final_score' => 0.850,
+        'rank' => 1,
+        'status' => 'passed',
+        'recommendation' => 'Sangat Direkomendasikan',
+        'calculated_at' => now(),
+    ]);
+
+    \App\Models\SawResult::create([
+        'evaluation_period_id' => $p2->id,
+        'mitra_id' => $mitra->id,
+        'normalized_scores' => [],
+        'weighted_scores' => [],
+        'final_score' => 0.750,
+        'rank' => 3,
+        'status' => 'passed',
+        'recommendation' => 'Direkomendasikan',
+        'calculated_at' => now(),
+    ]);
+
+    $response = $this->actingAs($this->admin)->get(route('mitras.show', $mitra));
+    $response->assertStatus(200);
+    $response->assertSee('Ahmad Multievent');
+    $response->assertSee('2');
+    $response->assertSee('0.800'); // Rata-rata (0.850 + 0.750) / 2 = 0.800
+    $response->assertSee('Susenas Maret 2026');
+    $response->assertSee('Sakernas Agustus 2026');
+});

@@ -76,6 +76,22 @@
                 </div>
             </div>
 
+            <!-- 4. Batas Nilai Minimum (Passing Grade / Threshold) -->
+            <div>
+                <label for="min_score" class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">
+                    Batas Nilai Minimum (Passing Grade)
+                </label>
+                <div class="relative">
+                    <input type="number" step="0.01" min="0" max="100" id="min_score" name="min_score" 
+                        value="{{ old('min_score', $criterion->min_score ?? 60.00) }}"
+                        class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition font-mono"
+                        placeholder="60.00">
+                </div>
+                <p class="text-xs text-[#888888] dark:text-[#707070] mt-1.5">
+                    Skor minimal kelulusan untuk kriteria ini. Jika skor mitra berada di bawah angka ini (misal Attitude &lt; 60), sistem otomatis menandai mitra dengan indikator merah (gugur syarat minimum).
+                </p>
+            </div>
+
             <!-- 4. Description -->
             <div>
                 <label for="description" class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">

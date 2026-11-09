@@ -120,10 +120,19 @@
                         @foreach($criteria as $c)
                             @php
                                 $cid = is_array($c) ? $c['id'] : $c->id;
+                                $minScore = is_array($c) ? ($c['min_score'] ?? 60) : ($c->min_score ?? 60);
+                                $attr = is_array($c) ? $c['attribute'] : $c->attribute;
                                 $score = $evaluations[$res->mitra_id][$cid]->score ?? '—';
+                                $isFail = is_numeric($score) && (
+                                    ($attr === 'benefit' && (float)$score < (float)$minScore) ||
+                                    ($attr === 'cost' && (float)$score > (float)$minScore)
+                                );
                             @endphp
-                            <td class="py-3 px-4 text-center font-mono text-sm text-[#4d4d4d] dark:text-[#a1a1a1] border-l border-[#ebebeb] dark:border-[#262626]">
+                            <td class="py-3 px-4 text-center font-mono text-sm border-l border-[#ebebeb] dark:border-[#262626] {{ $isFail ? 'text-[#ee0000] font-semibold bg-[#f7d4d6]/20 dark:bg-[#ee0000]/10' : 'text-[#4d4d4d] dark:text-[#a1a1a1]' }}">
                                 {{ $score }}
+                                @if($isFail)
+                                    <span class="text-[10px] text-[#ee0000] block mt-0.5">&lt; min ({{ $minScore }})</span>
+                                @endif
                             </td>
                         @endforeach
                     </tr>
@@ -214,6 +223,7 @@
                                 {{ is_array($c) ? $c['name'] : $c->name }} (R&times;W)
                             </th>
                         @endforeach
+                        <th class="py-3 px-4 text-center uppercase tracking-wider">Status Syarat Min</th>
                         <th class="py-3 px-4 text-right uppercase tracking-wider bg-[#fafafa] dark:bg-[#141414] font-semibold text-[#171717] dark:text-[#ededed]">V Score</th>
                         <th class="py-3 px-4 text-center uppercase tracking-wider">Recommendation</th>
                     </tr>
@@ -244,6 +254,26 @@
                             </td>
                         @endforeach
 
+                        <!-- Status Syarat Min -->
+                        <td class="py-3.5 px-4 text-center">
+                            @if($res->status === 'passed')
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#171717] dark:text-[#ededed]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#0070f3]"></span>
+                                    Memenuhi Syarat
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border border-[#ee0000]/30 bg-[#f7d4d6]/30 dark:bg-[#ee0000]/10 text-[#ee0000] font-medium" title="{{ implode(', ', $res->failed_criteria_notes ?? []) }}">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#ee0000]"></span>
+                                    Gugur Syarat Min
+                                </span>
+                                @if(!empty($res->failed_criteria_notes))
+                                    <span class="text-[10px] text-[#ee0000] font-mono block mt-0.5 truncate max-w-[200px]" title="{{ implode(', ', $res->failed_criteria_notes) }}">
+                                        {{ implode(', ', $res->failed_criteria_notes) }}
+                                    </span>
+                                @endif
+                            @endif
+                        </td>
+
                         <!-- Final V Score -->
                         <td class="py-3.5 px-4 text-right font-mono font-semibold text-base text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414]">
                             {{ number_format((float) $res->final_score, 3) }}
@@ -251,7 +281,7 @@
 
                         <!-- Recommendation Badge -->
                         <td class="py-3.5 px-4 text-center">
-                            <span class="text-xs font-mono px-2.5 py-1 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#4d4d4d] dark:text-[#a1a1a1]">
+                            <span class="text-xs font-mono px-2.5 py-1 rounded border {{ $res->status === 'failed_minimum' ? 'border-[#ee0000]/30 text-[#ee0000] bg-[#f7d4d6]/20 dark:bg-[#ee0000]/10' : 'border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#4d4d4d] dark:text-[#a1a1a1]' }}">
                                 {{ $res->recommendation }}
                             </span>
                         </td>

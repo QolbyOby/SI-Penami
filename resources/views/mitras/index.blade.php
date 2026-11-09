@@ -65,12 +65,13 @@
                 <thead>
                     <tr class="border-b border-[#ebebeb] dark:border-[#262626] text-[#888888] dark:text-[#707070] uppercase tracking-wider font-mono text-xs bg-[#fafafa] dark:bg-[#141414]">
                         <th class="py-3 px-4 w-12 text-center">#</th>
-                        <th class="py-3 px-4 w-40">NIK</th>
+                        <th class="py-3 px-4 w-36">NIK</th>
                         <th class="py-3 px-4">Name</th>
                         <th class="py-3 px-4">District</th>
-                        <th class="py-3 px-4 w-36">Phone</th>
+                        <th class="py-3 px-4 text-center">Kegiatan</th>
+                        <th class="py-3 px-4 text-right">Rata-rata Skor</th>
                         <th class="py-3 px-4 text-center w-28">Status</th>
-                        <th class="py-3 px-4 text-center w-32">Actions</th>
+                        <th class="py-3 px-4 text-center w-36">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ebebeb] dark:divide-[#262626]">
@@ -91,8 +92,25 @@
                         <td class="py-3.5 px-4 text-[#4d4d4d] dark:text-[#a1a1a1]">
                             {{ $mitra->district }}
                         </td>
-                        <td class="py-3.5 px-4 font-mono text-[#888888] dark:text-[#707070]">
-                            {{ $mitra->phone ?? '—' }}
+                        <!-- Kegiatan Diikuti -->
+                        <td class="py-3.5 px-4 text-center font-mono">
+                            @if(($mitra->saw_results_count ?? 0) > 0)
+                                <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#171717] dark:text-[#ededed] font-medium">
+                                    {{ $mitra->saw_results_count }} Kegiatan
+                                </span>
+                            @else
+                                <span class="text-xs text-[#888888] dark:text-[#707070]">Baru (0)</span>
+                            @endif
+                        </td>
+                        <!-- Rata-rata Skor Kinerja -->
+                        <td class="py-3.5 px-4 text-right font-mono">
+                            @if($mitra->saw_results_avg_final_score !== null)
+                                <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">
+                                    {{ number_format((float) $mitra->saw_results_avg_final_score, 3) }}
+                                </span>
+                            @else
+                                <span class="text-xs text-[#888888] dark:text-[#707070]">—</span>
+                            @endif
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             @if($mitra->trashed())
@@ -108,7 +126,10 @@
                             @endif
                         </td>
                         <td class="py-3.5 px-4 text-center">
-                            <div class="inline-flex items-center gap-2.5">
+                            <div class="inline-flex items-center gap-2">
+                                <a href="{{ route('mitras.show', $mitra) }}" class="text-xs font-mono px-2 py-1 rounded bg-[#f5f5f5] dark:bg-[#141414] hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black border border-[#ebebeb] dark:border-[#262626] transition font-medium" title="Lihat Riwayat &amp; Nilai Rata-rata">
+                                    Riwayat
+                                </a>
                                 @if($mitra->trashed())
                                     <form action="{{ route('mitras.restore', $mitra->id) }}" method="POST">
                                         @csrf
@@ -128,7 +149,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="py-10 text-center text-sm text-[#888888] dark:text-[#707070]">
+                        <td colspan="8" class="py-10 text-center text-sm text-[#888888] dark:text-[#707070]">
                             No mitra records match your filter criteria.
                         </td>
                     </tr>

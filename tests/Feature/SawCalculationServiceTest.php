@@ -105,3 +105,46 @@ test('tie breaker prioritizes mitra with higher score in highest priority criter
     expect($resX->rank)->toBe(1);
     expect($resY->rank)->toBe(2);
 });
+
+test('mitra with score below minimum threshold is marked failed_minimum and ranked below passing candidates', function () {
+    // 3 Kriteria: Kualitas (min 65), Kapabilitas (min 60), Attitude (min 70)
+    $c1 = Criterion::create(['name' => 'Kualitas Data', 'priority_rank' => 1, 'attribute' => 'benefit', 'min_score' => 65, 'is_active' => true]);
+    $c2 = Criterion::create(['name' => 'Kapabilitas', 'priority_rank' => 2, 'attribute' => 'benefit', 'min_score' => 60, 'is_active' => true]);
+    $c3 = Criterion::create(['name' => 'Attitude Responden', 'priority_rank' => 3, 'attribute' => 'benefit', 'min_score' => 70, 'is_active' => true]);
+
+    $period = EvaluationPeriod::create([
+        'name' => 'Periode Uji Ambang Batas BPS',
+        'start_date' => now(),
+        'end_date' => now()->addDays(30),
+        'status' => 'open',
+    ]);
+
+    // Mitra Lolos: Skor stabil memenuhi semua batas minimum
+    $mPassing = Mitra::create(['nik' => '3201010000000031', 'name' => 'Mitra Lolos', 'district' => 'Cibinong']);
+    Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mPassing->id, 'criterion_id' => $c1->id, 'score' => 75]);
+    Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mPassing->id, 'criterion_id' => $c2->id, 'score' => 70]);
+    Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mPassing->id, 'criterion_id' => $c3->id, 'score' => 80]);
+
+    // Mitra Pintar tapi Attitude Buruk: Kualitas 95, Kapabilitas 90, tapi Attitude 55 (< 70)
+    $mAttitudeFail = Mitra::create(['nik' => '3201010000000032', 'name' => 'Mitra Attitude Rendah', 'district' => 'Bogor']);
+    Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mAttitudeFail->id, 'criterion_id' => $c1->id, 'score' => 95]);
+    Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mAttitudeFail->id, 'criterion_id' => $c2->id, 'score' => 90]);
+    Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mAttitudeFail->id, 'criterion_id' => $c3->id, 'score' => 55]); // < 70!
+
+    $this->service->calculateForPeriod($period);
+
+    $resPassing = SawResult::where('evaluation_period_id', $period->id)->where('mitra_id', $mPassing->id)->first();
+    $resFail = SawResult::where('evaluation_period_id', $period->id)->where('mitra_id', $mAttitudeFail->id)->first();
+
+    // Verifikasi Status Kelulusan
+    expect($resPassing->status)->toBe('passed');
+    expect($resPassing->isPassed())->toBeTrue();
+    expect($resPassing->rank)->toBe(1);
+
+    expect($resFail->status)->toBe('failed_minimum');
+    expect($resFail->isFailedMinimum())->toBeTrue();
+    expect($resFail->recommendation)->toContain('Tidak Memenuhi Syarat');
+    expect($resFail->failed_criteria_notes)->toBeArray();
+    expect($resFail->failed_criteria_notes[0])->toContain('Attitude');
+    expect($resFail->rank)->toBe(2);
+});

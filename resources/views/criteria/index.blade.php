@@ -31,6 +31,7 @@
                         <th class="py-3 px-4 w-20 text-center">Rank</th>
                         <th class="py-3 px-4">Name</th>
                         <th class="py-3 px-4">Direction</th>
+                        <th class="py-3 px-4 text-center">Batas Min</th>
                         <th class="py-3 px-4 text-right">ROC Weight</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-center w-32">Actions</th>
@@ -96,6 +97,17 @@
                             @endif
                         </td>
 
+                        <!-- Batas Minimum -->
+                        <td class="py-3.5 px-4 text-center font-mono">
+                            @if($item->min_score !== null)
+                                <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#171717] dark:text-[#ededed]">
+                                    &ge; {{ number_format((float) $item->min_score, 1) }}
+                                </span>
+                            @else
+                                <span class="text-xs text-[#888888] dark:text-[#707070]">—</span>
+                            @endif
+                        </td>
+
                         <!-- Weight -->
                         <td class="py-3.5 px-4 text-right font-mono">
                             <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{{ $item->weight_percentage }}</span>
@@ -132,7 +144,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="py-10 text-center text-sm text-[#888888] dark:text-[#707070]">
+                        <td colspan="7" class="py-10 text-center text-sm text-[#888888] dark:text-[#707070]">
                             No criteria defined yet.
                         </td>
                     </tr>

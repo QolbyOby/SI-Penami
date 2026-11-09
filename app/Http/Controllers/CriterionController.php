@@ -52,6 +52,7 @@ class CriterionController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'priority_rank' => ['required', 'integer', 'min:1'],
             'attribute' => ['required', 'in:benefit,cost'],
+            'min_score' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'is_active' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -91,6 +92,7 @@ class CriterionController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'priority_rank' => ['required', 'integer', 'min:1'],
             'attribute' => ['required', 'in:benefit,cost'],
+            'min_score' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'is_active' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);

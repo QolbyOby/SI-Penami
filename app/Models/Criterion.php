@@ -17,6 +17,7 @@ class Criterion extends Model
         'priority_rank',
         'attribute',
         'weight',
+        'min_score',
         'is_active',
         'description',
     ];
@@ -26,6 +27,7 @@ class Criterion extends Model
         return [
             'priority_rank' => 'integer',
             'weight' => 'float',
+            'min_score' => 'float',
             'is_active' => 'boolean',
         ];
     }

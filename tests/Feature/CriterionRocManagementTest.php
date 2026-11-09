@@ -79,3 +79,22 @@ test('deactivating criterion recalculates remaining criteria weights to 1.0000',
     $sum = (float) $active->sum('weight');
     expect(abs($sum - 1.0))->toBeLessThan(0.0001);
 });
+
+test('admin can set min_score passing grade threshold on criterion', function () {
+    $response = $this->actingAs($this->admin)->post(route('criteria.store'), [
+        'name' => 'Attitude',
+        'priority_rank' => 1,
+        'attribute' => 'benefit',
+        'min_score' => 70.00,
+        'is_active' => 1,
+    ]);
+
+    $response->assertRedirect(route('criteria.index'));
+    $this->assertDatabaseHas('criteria', [
+        'name' => 'Attitude',
+        'min_score' => 70.00,
+    ]);
+
+    $criterion = Criterion::where('name', 'Attitude')->first();
+    expect((float) $criterion->min_score)->toBe(70.0);
+});

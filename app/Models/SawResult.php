@@ -18,6 +18,8 @@ class SawResult extends Model
         'final_score',
         'rank',
         'recommendation',
+        'status',
+        'failed_criteria_notes',
         'calculated_at',
     ];
 
@@ -28,8 +30,19 @@ class SawResult extends Model
             'weighted_scores' => 'array',
             'final_score' => 'float',
             'rank' => 'integer',
+            'failed_criteria_notes' => 'array',
             'calculated_at' => 'datetime',
         ];
+    }
+
+    public function isPassed(): bool
+    {
+        return $this->status === 'passed';
+    }
+
+    public function isFailedMinimum(): bool
+    {
+        return $this->status === 'failed_minimum';
     }
 
     public function evaluationPeriod(): BelongsTo

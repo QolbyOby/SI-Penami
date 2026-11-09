@@ -114,11 +114,23 @@ class SawCalculationService
             $normalized = [];
             $weighted = [];
             $finalScore = 0.0;
+            $failedCriteriaNotes = [];
+            $isPassed = true;
 
             foreach ($criteria as $criterion) {
                 $cid = $criterion->id;
                 $xij = $scores[$cid];
                 $weight = (float) $criterion->weight;
+                $minScore = $criterion->min_score !== null ? (float) $criterion->min_score : 60.0;
+
+                // Verifikasi Batas Nilai Minimum (Threshold / Passing Grade)
+                if ($criterion->attribute === 'benefit' && $xij < $minScore) {
+                    $isPassed = false;
+                    $failedCriteriaNotes[] = "{$criterion->name} ({$xij} < min {$minScore})";
+                } elseif ($criterion->attribute === 'cost' && $criterion->min_score !== null && $xij > $minScore) {
+                    $isPassed = false;
+                    $failedCriteriaNotes[] = "{$criterion->name} ({$xij} > max {$minScore})";
+                }
 
                 if ($criterion->attribute === 'benefit') {
                     // Benefit: Nilai Besar Semakin Baik -> Xij / Max(Xj)
@@ -138,6 +150,10 @@ class SawCalculationService
             }
 
             $finalScoreRounded = round($finalScore, 3);
+            $status = $isPassed ? 'passed' : 'failed_minimum';
+            $recommendation = $isPassed
+                ? $this->resolveRecommendation($finalScoreRounded)
+                : 'Tidak Memenuhi Syarat (Di Bawah Batas Minimum)';
 
             $results[] = [
                 'evaluation_period_id' => $period->id,
@@ -146,13 +162,22 @@ class SawCalculationService
                 'normalized_scores' => $normalized,
                 'weighted_scores' => $weighted,
                 'final_score' => $finalScoreRounded,
-                'recommendation' => $this->resolveRecommendation($finalScoreRounded),
+                'status' => $status,
+                'failed_criteria_notes' => $failedCriteriaNotes,
+                'recommendation' => $recommendation,
                 'calculated_at' => $now,
             ];
         }
 
-        // Urutkan Peringkat: Nilai V tertinggi ke terendah + Tie-Breaker
+        // Urutkan Peringkat:
+        // 1. Status kelulusan (passed didahulukan dari failed_minimum)
+        // 2. Nilai V tertinggi ke terendah
+        // 3. Tie-Breaker nilai kriteria prioritas tertinggi
         usort($results, function (array $a, array $b) use ($criteria) {
+            if ($a['status'] !== $b['status']) {
+                return $a['status'] === 'passed' ? -1 : 1;
+            }
+
             if ($b['final_score'] !== $a['final_score']) {
                 return $b['final_score'] <=> $a['final_score'];
             }
@@ -180,6 +205,8 @@ class SawCalculationService
                 'final_score' => $item['final_score'],
                 'rank' => $item['rank'],
                 'recommendation' => $item['recommendation'],
+                'status' => $item['status'],
+                'failed_criteria_notes' => json_encode($item['failed_criteria_notes']),
                 'calculated_at' => $item['calculated_at'],
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -204,6 +231,7 @@ class SawCalculationService
                     'attribute_label' => $c->attribute_label,
                     'weight' => (float) $c->weight,
                     'weight_percentage' => $c->weight_percentage,
+                    'min_score' => (float) ($c->min_score ?? 60),
                 ])->values()->all(),
             ]);
         });
