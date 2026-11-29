@@ -19,7 +19,7 @@ class SawCalculationController extends Controller
 
     public function index(Request $request): View|RedirectResponse
     {
-        $periods = EvaluationPeriod::query()->latest('id')->get();
+        $periods = EvaluationPeriod::query()->orderByDesc('year')->latest('id')->get();
 
         if ($periods->isEmpty()) {
             return redirect()->route('periods.index')
@@ -34,35 +34,45 @@ class SawCalculationController extends Controller
 
     public function show(EvaluationPeriod $period): View
     {
-        $periods = EvaluationPeriod::query()->latest('id')->get();
+        $periods = EvaluationPeriod::query()->orderByDesc('year')->latest('id')->get();
 
         // Ambil hasil SAW yang sudah tersimpan
         $sawResults = $period->sawResults()->with('mitra')->orderBy('rank')->get();
 
-        // Ambil raw matrix X
+        // Ambil raw matrix X (di-key berdasarkan mitra_id, lalu criterion_id agar sesuai dengan akses di view)
         $evaluations = Evaluation::query()
             ->where('evaluation_period_id', $period->id)
             ->with(['mitra', 'criterion'])
             ->get()
-            ->groupBy('mitra_id');
+            ->groupBy('mitra_id')
+            ->map(fn ($group) => $group->keyBy('criterion_id'));
 
         // Gunakan snapshot jika ada, atau master kriteria aktif
         $criteria = $period->criteria_snapshot
             ? collect($period->criteria_snapshot)
             : Criterion::query()->where('is_active', true)->orderBy('priority_rank')->get();
 
-        // Hitung nilai Max & Min per kriteria untuk Matriks X
+        // Hitung nilai Max & Min per kriteria untuk Matriks X dari mitra yang masuk perhitungan SAW
         $maxPerCriterion = [];
         $minPerCriterion = [];
+        $evaluatedMitraIds = $sawResults->isNotEmpty()
+            ? $sawResults->pluck('mitra_id')
+            : $evaluations->keys();
 
         foreach ($criteria as $c) {
             $cid = is_array($c) ? $c['id'] : $c->id;
-            $scores = $evaluations->map(fn ($group) => $group->where('criterion_id', $cid)->first()?->score)->filter();
-            $maxPerCriterion[$cid] = $scores->max() ?: 0;
-            $minPerCriterion[$cid] = $scores->min() ?: 0;
+            $scores = $evaluatedMitraIds
+                ->map(fn ($mitraId) => $evaluations->get($mitraId)?->get($cid)?->score)
+                ->filter(fn ($score) => $score !== null);
+
+            $maxPerCriterion[$cid] = $scores->max() ?? 0;
+            $minPerCriterion[$cid] = $scores->min() ?? 0;
         }
 
+        $title = 'Matriks SAW';
+
         return view('calculations.show', compact(
+            'title',
             'periods',
             'period',
             'sawResults',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Criterion;
+use App\Models\SpkSetting;
 use App\Models\SubCriterion;
 use App\Services\RocWeightService;
 use Illuminate\Http\RedirectResponse;
@@ -26,24 +27,28 @@ class CriterionController extends Controller
 
         $activeCriteria = $criteria->where('is_active', true);
         $totalActiveWeight = (float) $activeCriteria->sum('weight');
+        $settings = SpkSetting::current();
 
-        return view('criteria.index', compact('criteria', 'activeCriteria', 'totalActiveWeight'));
+        return view('criteria.index', compact('criteria', 'activeCriteria', 'totalActiveWeight', 'settings'));
     }
 
-    public function create(): View
+    public function updateCutoffs(Request $request): RedirectResponse
     {
-        $activeCount = Criterion::query()->where('is_active', true)->count();
-        $nextPriority = $activeCount + 1;
-
-        return view('criteria.form', [
-            'criterion' => new Criterion([
-                'priority_rank' => $nextPriority,
-                'attribute' => 'benefit',
-                'is_active' => true,
-            ]),
-            'isEdit' => false,
-            'maxPriority' => $nextPriority,
+        $validated = $request->validate([
+            'recommended_cutoff' => ['required', 'numeric', 'min:0.05', 'max:0.99'],
+            'excellent_cutoff' => ['required', 'numeric', 'min:0.10', 'max:1.00', 'gt:recommended_cutoff'],
         ]);
+
+        $settings = SpkSetting::current();
+        $settings->update([
+            'excellent_cutoff' => round((float) $validated['excellent_cutoff'], 3),
+            'recommended_cutoff' => round((float) $validated['recommended_cutoff'], 3),
+        ]);
+
+        SpkSetting::bumpCacheVersion();
+
+        return redirect()->route('criteria.index')
+            ->with('success', 'Ambang batas (cut-off) rekomendasi berhasil diperbarui. Jalankan ulang proses SAW pada periode aktif bila ingin menerapkan pada hasil lama.');
     }
 
     public function store(Request $request): RedirectResponse
@@ -55,9 +60,15 @@ class CriterionController extends Controller
             'min_score' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'is_active' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string', 'max:1000'],
+            'sub_criteria' => ['nullable', 'array'],
+            'sub_criteria.*.label' => ['nullable', 'string', 'max:100'],
+            'sub_criteria.*.value' => ['nullable', 'numeric', 'min:0.01', 'max:100'],
         ]);
 
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $subCriteriaInput = $validated['sub_criteria'] ?? [];
+        unset($validated['sub_criteria']);
+
+        $validated['is_active'] = $request->boolean('is_active');
 
         // Geser prioritas kriteria lain jika disisipkan di tengah
         if ($validated['is_active']) {
@@ -67,23 +78,24 @@ class CriterionController extends Controller
                 ->increment('priority_rank');
         }
 
-        Criterion::create($validated);
+        $criterion = Criterion::create($validated);
+
+        foreach ($subCriteriaInput as $row) {
+            $label = trim((string) ($row['label'] ?? ''));
+            $value = $row['value'] ?? null;
+            if ($label !== '' && $value !== null && $value !== '') {
+                $criterion->subCriteria()->create([
+                    'label' => $label,
+                    'value' => (float) $value,
+                ]);
+            }
+        }
 
         $this->rocService->recalculateActiveWeights();
+        SpkSetting::bumpCacheVersion();
 
         return redirect()->route('criteria.index')
             ->with('success', 'Kriteria "'.$validated['name'].'" berhasil ditambahkan dan bobot ROC otomatis dihitung ulang.');
-    }
-
-    public function edit(Criterion $criterion): View
-    {
-        $activeCount = Criterion::query()->where('is_active', true)->count();
-
-        return view('criteria.form', [
-            'criterion' => $criterion,
-            'isEdit' => true,
-            'maxPriority' => max($activeCount, 1),
-        ]);
     }
 
     public function update(Request $request, Criterion $criterion): RedirectResponse
@@ -95,13 +107,34 @@ class CriterionController extends Controller
             'min_score' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'is_active' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string', 'max:1000'],
+            'sub_criteria' => ['nullable', 'array'],
+            'sub_criteria.*.label' => ['nullable', 'string', 'max:100'],
+            'sub_criteria.*.value' => ['nullable', 'numeric', 'min:0.01', 'max:100'],
         ]);
 
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $subCriteriaInput = $validated['sub_criteria'] ?? [];
+        unset($validated['sub_criteria']);
+
+        $validated['is_active'] = $request->boolean('is_active');
 
         $criterion->update($validated);
 
+        if ($request->boolean('sync_sub_criteria')) {
+            $criterion->subCriteria()->delete();
+            foreach ($subCriteriaInput as $row) {
+                $label = trim((string) ($row['label'] ?? ''));
+                $value = $row['value'] ?? null;
+                if ($label !== '' && $value !== null && $value !== '') {
+                    $criterion->subCriteria()->create([
+                        'label' => $label,
+                        'value' => (float) $value,
+                    ]);
+                }
+            }
+        }
+
         $this->rocService->recalculateActiveWeights();
+        SpkSetting::bumpCacheVersion();
 
         return redirect()->route('criteria.index')
             ->with('success', 'Kriteria "'.$criterion->name.'" berhasil diperbarui dan bobot ROC otomatis disesuaikan.');
@@ -114,6 +147,7 @@ class CriterionController extends Controller
         ]);
 
         $this->rocService->recalculateActiveWeights();
+        SpkSetting::bumpCacheVersion();
 
         $statusText = $criterion->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
@@ -135,6 +169,7 @@ class CriterionController extends Controller
             $previous->update(['priority_rank' => $criterion->priority_rank]);
             $criterion->update(['priority_rank' => $criterion->priority_rank - 1]);
             $this->rocService->recalculateActiveWeights();
+            SpkSetting::bumpCacheVersion();
         }
 
         return back()->with('success', "Prioritas kriteria \"{$criterion->name}\" berhasil dinaikkan.");
@@ -155,6 +190,7 @@ class CriterionController extends Controller
             $next->update(['priority_rank' => $criterion->priority_rank]);
             $criterion->update(['priority_rank' => $criterion->priority_rank + 1]);
             $this->rocService->recalculateActiveWeights();
+            SpkSetting::bumpCacheVersion();
         }
 
         return back()->with('success', "Prioritas kriteria \"{$criterion->name}\" berhasil diturunkan.");
@@ -166,6 +202,7 @@ class CriterionController extends Controller
         $criterion->delete();
 
         $this->rocService->recalculateActiveWeights();
+        SpkSetting::bumpCacheVersion();
 
         return redirect()->route('criteria.index')
             ->with('success', "Kriteria \"{$name}\" berhasil dihapus.");
@@ -175,7 +212,7 @@ class CriterionController extends Controller
     {
         $validated = $request->validate([
             'label' => ['required', 'string', 'max:100'],
-            'value' => ['required', 'numeric', 'min:0.01'],
+            'value' => ['required', 'numeric', 'min:0.01', 'max:100'],
         ]);
 
         $criterion->subCriteria()->create($validated);

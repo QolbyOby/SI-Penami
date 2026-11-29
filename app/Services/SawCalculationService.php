@@ -6,6 +6,7 @@ use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\EvaluationPeriod;
 use App\Models\SawResult;
+use App\Models\SpkSetting;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -56,11 +57,28 @@ class SawCalculationService
             throw new InvalidArgumentException("Total bobot kriteria aktif harus 100% (1,0000), saat ini: {$totalWeight}");
         }
 
-        // Ambil semua data evaluasi periode ini dalam satu query (menghindari N+1)
-        $evaluations = Evaluation::query()
+        // Cek peserta khusus pada kegiatan ini dan ambil catatan narasinya
+        $assignedMitraIds = $period->restrict_mitras
+            ? DB::table('evaluation_period_mitra')
+                ->where('evaluation_period_id', $period->id)
+                ->where('is_assigned', true)
+                ->pluck('mitra_id')
+                ->all()
+            : [];
+
+        $periodNotes = DB::table('evaluation_period_mitra')
             ->where('evaluation_period_id', $period->id)
-            ->get()
-            ->groupBy('mitra_id');
+            ->pluck('notes', 'mitra_id');
+
+        // Ambil semua data evaluasi periode ini dalam satu query (menghindari N+1)
+        $evaluationsQuery = Evaluation::query()
+            ->where('evaluation_period_id', $period->id);
+
+        if ($period->restrict_mitras) {
+            $evaluationsQuery->whereIn('mitra_id', $assignedMitraIds ?: [0]);
+        }
+
+        $evaluations = $evaluationsQuery->get()->groupBy('mitra_id');
 
         $matrixX = [];
         $maxPerCriterion = [];
@@ -108,6 +126,7 @@ class SawCalculationService
 
         $results = [];
         $now = now();
+        $settings = SpkSetting::current();
 
         // Tahap Normalisasi (R) dan Nilai Preferensi (V)
         foreach ($matrixX as $mitraId => $scores) {
@@ -152,8 +171,8 @@ class SawCalculationService
             $finalScoreRounded = round($finalScore, 3);
             $status = $isPassed ? 'passed' : 'failed_minimum';
             $recommendation = $isPassed
-                ? $this->resolveRecommendation($finalScoreRounded)
-                : 'Tidak Memenuhi Syarat (Di Bawah Batas Minimum)';
+                ? $this->resolveRecommendation($finalScoreRounded, $settings)
+                : 'Perlu Pembinaan';
 
             $results[] = [
                 'evaluation_period_id' => $period->id,
@@ -164,20 +183,15 @@ class SawCalculationService
                 'final_score' => $finalScoreRounded,
                 'status' => $status,
                 'failed_criteria_notes' => $failedCriteriaNotes,
+                'notes' => $periodNotes[$mitraId] ?? null,
                 'recommendation' => $recommendation,
                 'calculated_at' => $now,
             ];
         }
 
-        // Urutkan Peringkat:
-        // 1. Status kelulusan (passed didahulukan dari failed_minimum)
-        // 2. Nilai V tertinggi ke terendah
-        // 3. Tie-Breaker nilai kriteria prioritas tertinggi
+        // Urutkan Peringkat murni berdasar Nilai V tertinggi ke terendah (tidak menggugurkan ranking),
+        // lalu Tie-Breaker nilai kriteria prioritas tertinggi
         usort($results, function (array $a, array $b) use ($criteria) {
-            if ($a['status'] !== $b['status']) {
-                return $a['status'] === 'passed' ? -1 : 1;
-            }
-
             if ($b['final_score'] !== $a['final_score']) {
                 return $b['final_score'] <=> $a['final_score'];
             }
@@ -207,6 +221,7 @@ class SawCalculationService
                 'recommendation' => $item['recommendation'],
                 'status' => $item['status'],
                 'failed_criteria_notes' => json_encode($item['failed_criteria_notes']),
+                'notes' => $item['notes'],
                 'calculated_at' => $item['calculated_at'],
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -236,6 +251,8 @@ class SawCalculationService
             ]);
         });
 
+        SpkSetting::bumpCacheVersion();
+
         $executionTime = round(microtime(true) - $startTime, 4);
 
         return [
@@ -248,13 +265,15 @@ class SawCalculationService
         ];
     }
 
-    public function resolveRecommendation(float $score): string
+    public function resolveRecommendation(float $score, ?SpkSetting $settings = null): string
     {
-        if ($score >= 0.800) {
-            return 'Sangat Direkomendasikan';
+        $settings ??= SpkSetting::current();
+
+        if ($score >= (float) $settings->excellent_cutoff) {
+            return 'Sangat Layak';
         }
-        if ($score >= 0.650) {
-            return 'Direkomendasikan';
+        if ($score >= (float) $settings->recommended_cutoff) {
+            return 'Layak';
         }
 
         return 'Perlu Evaluasi';
