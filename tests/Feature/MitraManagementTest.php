@@ -84,8 +84,8 @@ test('admin can view mitra history and multi-event performance track record', fu
         'district' => 'Cibinong',
     ]);
 
-    $p1 = \App\Models\EvaluationPeriod::create(['name' => 'Susenas Maret 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'closed']);
-    $p2 = \App\Models\EvaluationPeriod::create(['name' => 'Sakernas Agustus 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'open']);
+    $p1 = \App\Models\EvaluationPeriod::create(['survey_name' => 'Susenas Maret 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'closed']);
+    $p2 = \App\Models\EvaluationPeriod::create(['survey_name' => 'Sakernas Agustus 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'open']);
 
     \App\Models\SawResult::create([
         'evaluation_period_id' => $p1->id,
@@ -95,7 +95,7 @@ test('admin can view mitra history and multi-event performance track record', fu
         'final_score' => 0.850,
         'rank' => 1,
         'status' => 'passed',
-        'recommendation' => 'Sangat Direkomendasikan',
+        'recommendation' => 'Sangat Layak',
         'calculated_at' => now(),
     ]);
 
@@ -107,7 +107,7 @@ test('admin can view mitra history and multi-event performance track record', fu
         'final_score' => 0.750,
         'rank' => 3,
         'status' => 'passed',
-        'recommendation' => 'Direkomendasikan',
+        'recommendation' => 'Layak',
         'calculated_at' => now(),
     ]);
 
@@ -118,4 +118,45 @@ test('admin can view mitra history and multi-event performance track record', fu
     $response->assertSee('0.800'); // Rata-rata (0.850 + 0.750) / 2 = 0.800
     $response->assertSee('Susenas Maret 2026');
     $response->assertSee('Sakernas Agustus 2026');
+});
+
+test('admin can deactivate and reactivate mitra status via edit form', function () {
+    $mitra = Mitra::create([
+        'nik' => '3201010000000088',
+        'name' => 'Mitra Status Uji',
+        'district' => 'Cibinong',
+        'is_active' => true,
+    ]);
+
+    // Unchecked checkbox without hidden input (is_active omitted)
+    $this->actingAs($this->admin)->put(route('mitras.update', $mitra), [
+        'nik' => $mitra->nik,
+        'name' => $mitra->name,
+        'district' => $mitra->district,
+    ])->assertRedirect(route('mitras.index'));
+
+    $mitra->refresh();
+    expect($mitra->is_active)->toBeFalse();
+
+    // Reactivate with is_active = '1'
+    $this->actingAs($this->admin)->put(route('mitras.update', $mitra), [
+        'nik' => $mitra->nik,
+        'name' => $mitra->name,
+        'district' => $mitra->district,
+        'is_active' => '1',
+    ])->assertRedirect(route('mitras.index'));
+
+    $mitra->refresh();
+    expect($mitra->is_active)->toBeTrue();
+
+    // Deactivate with hidden input is_active = '0'
+    $this->actingAs($this->admin)->put(route('mitras.update', $mitra), [
+        'nik' => $mitra->nik,
+        'name' => $mitra->name,
+        'district' => $mitra->district,
+        'is_active' => '0',
+    ])->assertRedirect(route('mitras.index'));
+
+    $mitra->refresh();
+    expect($mitra->is_active)->toBeFalse();
 });

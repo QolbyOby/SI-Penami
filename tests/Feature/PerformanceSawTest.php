@@ -14,7 +14,7 @@ test('benchmark: saw calculation for 1000 mitras completes under 3 seconds', fun
     $c4 = Criterion::create(['name' => 'Error Rate', 'priority_rank' => 4, 'attribute' => 'cost', 'is_active' => true]);
 
     $period = EvaluationPeriod::create([
-        'name' => 'Benchmark 1000 Mitra',
+        'survey_name' => 'Benchmark 1000 Mitra',
         'start_date' => now(),
         'end_date' => now()->addMonth(),
         'status' => 'open',

@@ -98,3 +98,19 @@ test('admin can set min_score passing grade threshold on criterion', function ()
     $criterion = Criterion::where('name', 'Attitude')->first();
     expect((float) $criterion->min_score)->toBe(70.0);
 });
+
+test('admin can deactivate criterion via update form when checkbox is unchecked', function () {
+    $c1 = Criterion::create(['name' => 'Kualitas', 'priority_rank' => 1, 'attribute' => 'benefit', 'is_active' => true]);
+    $c2 = Criterion::create(['name' => 'Attitude', 'priority_rank' => 2, 'attribute' => 'benefit', 'is_active' => true]);
+
+    $this->actingAs($this->admin)->put(route('criteria.update', $c2), [
+        'name' => 'Attitude',
+        'priority_rank' => 2,
+        'attribute' => 'benefit',
+        'min_score' => 60,
+    ])->assertRedirect(route('criteria.index'));
+
+    $c2->refresh();
+    expect($c2->is_active)->toBeFalse();
+    expect((float) $c2->weight)->toBe(0.0);
+});

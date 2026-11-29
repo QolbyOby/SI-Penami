@@ -20,7 +20,7 @@ test('saw calculation computes normalization and preference score accurately', f
 
     // 2. Buat Periode Penilaian
     $period = EvaluationPeriod::create([
-        'name' => 'Evaluasi Uji Coba SAW',
+        'survey_name' => 'Evaluasi Uji Coba SAW',
         'start_date' => now()->startOfMonth(),
         'end_date' => now()->endOfMonth(),
         'status' => 'open',
@@ -80,7 +80,7 @@ test('tie breaker prioritizes mitra with higher score in highest priority criter
     $c2 = Criterion::create(['name' => 'Prioritas Kedua', 'priority_rank' => 2, 'attribute' => 'benefit', 'is_active' => true]);
 
     $period = EvaluationPeriod::create([
-        'name' => 'Periode Uji Tie-Breaker',
+        'survey_name' => 'Periode Uji Tie-Breaker',
         'start_date' => now(),
         'end_date' => now()->addDays(30),
         'status' => 'open',
@@ -106,14 +106,14 @@ test('tie breaker prioritizes mitra with higher score in highest priority criter
     expect($resY->rank)->toBe(2);
 });
 
-test('mitra with score below minimum threshold is marked failed_minimum and ranked below passing candidates', function () {
+test('mitra with score below minimum threshold is marked failed_minimum for pembinaan without disqualifying rank and respects dynamic cutoffs', function () {
     // 3 Kriteria: Kualitas (min 65), Kapabilitas (min 60), Attitude (min 70)
     $c1 = Criterion::create(['name' => 'Kualitas Data', 'priority_rank' => 1, 'attribute' => 'benefit', 'min_score' => 65, 'is_active' => true]);
     $c2 = Criterion::create(['name' => 'Kapabilitas', 'priority_rank' => 2, 'attribute' => 'benefit', 'min_score' => 60, 'is_active' => true]);
     $c3 = Criterion::create(['name' => 'Attitude Responden', 'priority_rank' => 3, 'attribute' => 'benefit', 'min_score' => 70, 'is_active' => true]);
 
     $period = EvaluationPeriod::create([
-        'name' => 'Periode Uji Ambang Batas BPS',
+        'survey_name' => 'Periode Uji Ambang Batas BPS',
         'start_date' => now(),
         'end_date' => now()->addDays(30),
         'status' => 'open',
@@ -125,26 +125,82 @@ test('mitra with score below minimum threshold is marked failed_minimum and rank
     Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mPassing->id, 'criterion_id' => $c2->id, 'score' => 70]);
     Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mPassing->id, 'criterion_id' => $c3->id, 'score' => 80]);
 
-    // Mitra Pintar tapi Attitude Buruk: Kualitas 95, Kapabilitas 90, tapi Attitude 55 (< 70)
+    // Mitra Unggul Kualitas namun Attitude 55 (< 70): ditandai Perlu Pembinaan tanpa digugurkan rankingnya
     $mAttitudeFail = Mitra::create(['nik' => '3201010000000032', 'name' => 'Mitra Attitude Rendah', 'district' => 'Bogor']);
     Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mAttitudeFail->id, 'criterion_id' => $c1->id, 'score' => 95]);
     Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mAttitudeFail->id, 'criterion_id' => $c2->id, 'score' => 90]);
-    Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mAttitudeFail->id, 'criterion_id' => $c3->id, 'score' => 55]); // < 70!
+    Evaluation::create(['evaluation_period_id' => $period->id, 'mitra_id' => $mAttitudeFail->id, 'criterion_id' => $c3->id, 'score' => 55]);
 
     $this->service->calculateForPeriod($period);
 
     $resPassing = SawResult::where('evaluation_period_id', $period->id)->where('mitra_id', $mPassing->id)->first();
     $resFail = SawResult::where('evaluation_period_id', $period->id)->where('mitra_id', $mAttitudeFail->id)->first();
 
-    // Verifikasi Status Kelulusan
+    // Verifikasi status pembinaan & peringkat murni berdasar Nilai V (jangan gugur)
     expect($resPassing->status)->toBe('passed');
     expect($resPassing->isPassed())->toBeTrue();
-    expect($resPassing->rank)->toBe(1);
+    expect($resPassing->rank)->toBe(2);
 
     expect($resFail->status)->toBe('failed_minimum');
     expect($resFail->isFailedMinimum())->toBeTrue();
-    expect($resFail->recommendation)->toContain('Tidak Memenuhi Syarat');
+    expect($resFail->recommendation)->toContain('Perlu Pembinaan');
     expect($resFail->failed_criteria_notes)->toBeArray();
     expect($resFail->failed_criteria_notes[0])->toContain('Attitude');
-    expect($resFail->rank)->toBe(2);
+    expect($resFail->rank)->toBe(1);
+
+    // Uji ambang batas cut-off dinamis
+    \App\Models\SpkSetting::current()->update([
+        'excellent_cutoff' => 0.900,
+        'recommended_cutoff' => 0.700,
+    ]);
+    \App\Models\SpkSetting::bumpCacheVersion();
+
+    expect($this->service->resolveRecommendation(0.850))->toBe('Layak');
+    expect($this->service->resolveRecommendation(0.910))->toBe('Sangat Layak');
+});
+
+test('saw matrix show page indexes decision matrix X by criterion_id without missing or shifted columns', function () {
+    $admin = \App\Models\User::create([
+        'name' => 'Admin BPS',
+        'email' => 'admin-matrix@bps.go.id',
+        'password' => bcrypt('password'),
+        'role' => 'admin',
+    ]);
+
+    $c1 = Criterion::create(['name' => 'Kualitas', 'priority_rank' => 1, 'attribute' => 'benefit', 'min_score' => 60, 'is_active' => true]);
+    $c2 = Criterion::create(['name' => 'Kapabilitas', 'priority_rank' => 2, 'attribute' => 'benefit', 'min_score' => 60, 'is_active' => true]);
+    $c3 = Criterion::create(['name' => 'Kedisiplinan & Sikap Kerja (Attitude)', 'priority_rank' => 3, 'attribute' => 'benefit', 'min_score' => 60, 'is_active' => true]);
+
+    $period = EvaluationPeriod::create([
+        'survey_name' => 'Periode Uji Matrix Keying',
+        'start_date' => now(),
+        'end_date' => now()->addDays(30),
+        'status' => 'open',
+    ]);
+
+    $mitra = Mitra::create(['nik' => '3201010000000077', 'name' => 'Ronaldo', 'district' => 'Cibinong']);
+
+    $this->actingAs($admin)->post(route('evaluations.store-bulk'), [
+        'evaluation_period_id' => $period->id,
+        'scores' => [
+            $mitra->id => [
+                $c1->id => 71,
+                $c2->id => 72,
+                $c3->id => 73,
+            ],
+        ],
+    ])->assertRedirect();
+
+    $this->actingAs($admin)->post(route('calculations.process', $period))->assertRedirect();
+
+    $response = $this->actingAs($admin)->get(route('calculations.show', $period));
+    $response->assertStatus(200);
+
+    $evaluationsView = $response->viewData('evaluations');
+    expect((float) $evaluationsView[$mitra->id][$c1->id]->score)->toBe(71.0);
+    expect((float) $evaluationsView[$mitra->id][$c2->id]->score)->toBe(72.0);
+    expect((float) $evaluationsView[$mitra->id][$c3->id]->score)->toBe(73.0);
+
+    $response->assertSee('Ronaldo');
+    $response->assertSeeInOrder(['71', '72', '73']);
 });
