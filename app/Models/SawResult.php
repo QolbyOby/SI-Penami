@@ -20,6 +20,7 @@ class SawResult extends Model
         'recommendation',
         'status',
         'failed_criteria_notes',
+        'notes',
         'calculated_at',
     ];
 

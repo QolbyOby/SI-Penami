@@ -35,8 +35,54 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isViewer(): bool
+    {
+        return $this->role === 'viewer';
+    }
+
+    public function isKetuaTim(): bool
+    {
+        return $this->role === 'ketua_tim';
+    }
+
+    public function isPegawai(): bool
+    {
+        return $this->role === 'pegawai';
+    }
+
     public function isKepalaBps(): bool
     {
-        return $this->role === 'kepala_bps';
+        return $this->isViewer();
+    }
+
+    public function canManageMaster(): bool
+    {
+        return $this->isAdmin();
+    }
+
+    public function canManageParticipants(): bool
+    {
+        return in_array($this->role, ['admin', 'ketua_tim'], true);
+    }
+
+    public function canEvaluate(): bool
+    {
+        return in_array($this->role, ['admin', 'ketua_tim', 'pegawai'], true);
+    }
+
+    public function canManageUsers(): bool
+    {
+        return $this->isAdmin();
+    }
+
+    public function roleLabel(): string
+    {
+        return match ($this->role) {
+            'admin' => 'Admin',
+            'viewer' => 'Viewer',
+            'ketua_tim' => 'Ketua Tim',
+            'pegawai' => 'Pegawai',
+            default => ucfirst((string) $this->role),
+        };
     }
 }

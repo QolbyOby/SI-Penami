@@ -30,11 +30,29 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'kepala@bps.go.id'],
+            ['email' => 'viewer@bps.go.id'],
             [
-                'name' => 'Dr. H. Bambang Widjanarko, M.Si.',
+                'name' => 'Dr. H. Bambang Widjanarko, M.Si. (Viewer)',
                 'password' => Hash::make('password'),
-                'role' => 'kepala_bps',
+                'role' => 'viewer',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'ketuatim@bps.go.id'],
+            [
+                'name' => 'Ir. Ratna Dewi Puspita (Ketua Tim)',
+                'password' => Hash::make('password'),
+                'role' => 'ketua_tim',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'pegawai@bps.go.id'],
+            [
+                'name' => 'Andi Setiawan, S.ST (Pegawai PML)',
+                'password' => Hash::make('password'),
+                'role' => 'pegawai',
             ]
         );
 
@@ -106,7 +124,6 @@ class DatabaseSeeder extends Seeder
 
         // 3. Periode Penilaian Aktif
         $period = EvaluationPeriod::create([
-            'name' => 'Evaluasi Mitra Statistik - November 2026',
             'survey_name' => 'Survei Sosial Ekonomi Nasional (Susenas) 2026',
             'start_date' => now()->startOfMonth(),
             'end_date' => now()->endOfMonth(),
@@ -143,9 +160,12 @@ class DatabaseSeeder extends Seeder
         ];
 
         $mitraModels = [];
-        foreach ($mitraNames as $m) {
+        foreach ($mitraNames as $idx => $m) {
+            $slug = strtolower(preg_replace('/[^a-z0-9]+/i', '.', $m[1]));
             $mitraModels[] = Mitra::create([
                 'nik' => $m[0],
+                'id_sobat' => sprintf('SOBAT-3201-%04d', $idx + 1),
+                'email' => trim($slug, '.').'@sobat.bps.go.id',
                 'name' => $m[1],
                 'phone' => $m[2],
                 'district' => $m[3],
@@ -200,5 +220,8 @@ class DatabaseSeeder extends Seeder
 
         // 6. Jalankan Engine Perhitungan SAW Otomatis
         app(SawCalculationService::class)->calculateForPeriod($period);
+
+        // 7. Seed Data Dummy Periode & Kegiatan Tahun 2025
+        $this->call(BpsDummy2025Seeder::class);
     }
 }
