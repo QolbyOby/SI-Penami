@@ -1,13 +1,20 @@
+@php
+    $isCumulative = $isCumulative ?? false;
+    $yearLabel = ($selectedYear ?? 'all') === 'all' ? 'Semua Tahun' : 'Tahun '.$selectedYear;
+    $docTitle = $isCumulative
+        ? 'Laporan Akumulatif Penilaian Kinerja Mitra BPS — '.$yearLabel
+        : 'Laporan Resmi Penilaian Kinerja Mitra BPS — '.($period?->name ?? '');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Laporan Resmi Penilaian Kinerja Mitra BPS — {{ $period->name }}</title>
+    <title>{{ $docTitle }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -17,7 +24,7 @@
 
     <style>
         body { font-family: 'Geist', -apple-system, sans-serif; color: #171717; }
-        .font-mono { font-family: 'Geist Mono', monospace; }
+        .font-mono { font-family: 'Geist', -apple-system, sans-serif; font-variant-numeric: tabular-nums; }
         @media print {
             .no-print { display: none !important; }
             body { background: white !important; padding: 0 !important; }
@@ -31,12 +38,12 @@
     <div class="no-print max-w-4xl mx-auto mb-6 flex items-center justify-between bg-white p-3 rounded-lg shadow-xs border border-[#ebebeb]">
         <div class="flex items-center gap-2">
             <a href="{{ route('reports.index') }}" class="h-8 px-3 rounded-md border border-[#ebebeb] text-xs font-medium text-[#4d4d4d] hover:bg-[#fafafa] flex items-center transition">
-                &larr; Back to Dashboard
+                &larr; Kembali ke Dashboard
             </a>
-            <span class="text-xs text-[#888888] font-mono">Official PDF Printout Preview</span>
+            <span class="text-xs text-[#888888] font-mono">Pratinjau Dokumen Resmi PDF</span>
         </div>
         <button type="button" onclick="window.print()" class="h-8 px-4 rounded-md bg-black hover:bg-neutral-800 text-white font-medium text-xs transition">
-            Print Document (PDF)
+            Cetak Dokumen (PDF)
         </button>
     </div>
 
@@ -52,11 +59,23 @@
         <!-- Document Title -->
         <div class="text-center my-6">
             <h3 class="text-sm font-bold uppercase tracking-wider text-black underline underline-offset-4">
-                LAPORAN PENETAPAN HASIL EVALUASI &amp; PERANGKINGAN MITRA
+                {{ $isCumulative ? 'LAPORAN PERANGKINGAN AKUMULATIF KINERJA MITRA STATISTIK' : 'LAPORAN PENETAPAN HASIL EVALUASI & PERANGKINGAN MITRA' }}
             </h3>
-            <p class="text-xs text-[#4d4d4d] mt-1.5">
-                Kegiatan: <span class="font-medium text-black">{{ $period->survey_name ?? 'Evaluasi Umum' }}</span> &bull; Periode: <span class="font-medium text-black">{{ $period->name }}</span>
-            </p>
+            @if($isCumulative)
+                <p class="text-xs text-[#4d4d4d] mt-1.5">
+                    Cakupan: <span class="font-medium text-black">Akumulatif Seluruh Master Mitra ({{ $yearLabel }})</span>
+                    @if(request('district'))
+                        &bull; Kecamatan: <span class="font-medium text-black">{{ request('district') }}</span>
+                    @endif
+                </p>
+            @else
+                <p class="text-xs text-[#4d4d4d] mt-1.5">
+                    Kegiatan: <span class="font-medium text-black">{{ $period->survey_name }}</span> &bull; Tahun: <span class="font-medium text-black">{{ $period->year }}</span>
+                    @if(request('district'))
+                        &bull; Kecamatan: <span class="font-medium text-black">{{ request('district') }}</span>
+                    @endif
+                </p>
+            @endif
             <p class="text-[11px] text-[#888888] font-mono mt-0.5">Metode SPK: Simple Additive Weighting (SAW) &amp; Rank Order Centroid (ROC)</p>
         </div>
 
@@ -87,39 +106,99 @@
                         <th class="border border-[#ebebeb] py-2 px-3 w-36">NIK</th>
                         <th class="border border-[#ebebeb] py-2 px-3 font-sans">Nama Lengkap Mitra</th>
                         <th class="border border-[#ebebeb] py-2 px-3 font-sans">Wilayah Tugas</th>
-                        <th class="border border-[#ebebeb] py-2 px-3 text-right w-28">Nilai V</th>
+                        @if($isCumulative)
+                            <th class="border border-[#ebebeb] py-2 px-3 text-center w-20 font-sans">Kegiatan</th>
+                        @endif
+                        <th class="border border-[#ebebeb] py-2 px-3 text-center font-sans">Status &amp; Catatan</th>
+                        <th class="border border-[#ebebeb] py-2 px-3 text-right w-24">{{ $isCumulative ? 'Rata-rata V' : 'Nilai V' }}</th>
                         <th class="border border-[#ebebeb] py-2 px-3 text-center w-36 font-sans">Rekomendasi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ebebeb]">
-                    @forelse($sawResults as $res)
-                    <tr>
-                        <td class="border border-[#ebebeb] py-2 px-3 text-center font-mono font-medium text-[#171717]">
-                            #{{ $res->rank }}
-                        </td>
-                        <td class="border border-[#ebebeb] py-2 px-3 font-mono text-[#666666]">
-                            {{ $res->mitra->nik }}
-                        </td>
-                        <td class="border border-[#ebebeb] py-2 px-3 font-medium text-[#171717]">
-                            {{ $res->mitra->name }}
-                        </td>
-                        <td class="border border-[#ebebeb] py-2 px-3 text-[#4d4d4d]">
-                            {{ $res->mitra->district }}
-                        </td>
-                        <td class="border border-[#ebebeb] py-2 px-3 text-right font-mono font-medium text-[#171717]">
-                            {{ number_format((float) $res->final_score, 3) }}
-                        </td>
-                        <td class="border border-[#ebebeb] py-2 px-3 text-center text-[#4d4d4d] text-[11px]">
-                            {{ $res->recommendation }}
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="6" class="border border-[#ebebeb] py-6 text-center text-[#888888]">
-                            Belum ada hasil kalkulasi untuk periode ini.
-                        </td>
-                    </tr>
-                    @endforelse
+                    @if($isCumulative)
+                        @forelse($cumulativeRows as $row)
+                            @php
+                                $mitraNotes = ($allYearSawResults->get($row->mitra_id, collect()) ?? collect())
+                                    ->filter(fn ($r) => filled($r->notes))
+                                    ->map(fn ($r) => '['.$r->period_year.' '.$r->period_survey_name.'] '.trim((string) $r->notes))
+                                    ->implode('; ');
+                            @endphp
+                            <tr>
+                                <td class="border border-[#ebebeb] py-2 px-3 text-center font-mono font-medium text-[#171717]">
+                                    {{ $row->rank ? '#'.$row->rank : 'N/A' }}
+                                </td>
+                                <td class="border border-[#ebebeb] py-2 px-3 font-mono text-[#666666]">
+                                    {{ $row->mitra->nik }}
+                                </td>
+                                <td class="border border-[#ebebeb] py-2 px-3 font-medium text-[#171717]">
+                                    {{ $row->mitra->name }}
+                                </td>
+                                <td class="border border-[#ebebeb] py-2 px-3 text-[#4d4d4d]">
+                                    {{ $row->mitra->district }}
+                                </td>
+                                <td class="border border-[#ebebeb] py-2 px-3 text-center font-mono text-[#171717]">
+                                    {{ $row->activities_count }}
+                                </td>
+                                <td class="border border-[#ebebeb] py-2 px-3 text-[#4d4d4d] text-[11px]">
+                                    <span class="font-medium {{ $row->status === 'failed_minimum' ? 'text-[#ee0000]' : ($row->status === 'na' ? 'text-[#888888]' : 'text-[#171717]') }}">
+                                        {{ $row->status === 'na' ? 'Belum Dinilai (N/A)' : ($row->status === 'failed_minimum' ? 'Perlu Pembinaan ('.$row->failed_count.'x)' : 'Memenuhi Syarat') }}
+                                    </span>
+                                    @if($mitraNotes !== '')
+                                        <span class="block text-[#666666] mt-0.5">{{ $mitraNotes }}</span>
+                                    @endif
+                                </td>
+                                <td class="border border-[#ebebeb] py-2 px-3 text-right font-mono font-medium text-[#171717]">
+                                    {{ $row->avg_final_score !== null ? number_format((float) $row->avg_final_score, 3) : 'N/A' }}
+                                </td>
+                                <td class="border border-[#ebebeb] py-2 px-3 text-center text-[#4d4d4d] text-[11px]">
+                                    {{ $row->recommendation }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="border border-[#ebebeb] py-6 text-center text-[#888888]">
+                                    Tidak ada data mitra yang sesuai filter.
+                                </td>
+                            </tr>
+                        @endforelse
+                    @else
+                        @forelse($sawResults as $res)
+                        <tr>
+                            <td class="border border-[#ebebeb] py-2 px-3 text-center font-mono font-medium text-[#171717]">
+                                #{{ $res->rank }}
+                            </td>
+                            <td class="border border-[#ebebeb] py-2 px-3 font-mono text-[#666666]">
+                                {{ $res->mitra->nik }}
+                            </td>
+                            <td class="border border-[#ebebeb] py-2 px-3 font-medium text-[#171717]">
+                                {{ $res->mitra->name }}
+                            </td>
+                            <td class="border border-[#ebebeb] py-2 px-3 text-[#4d4d4d]">
+                                {{ $res->mitra->district }}
+                            </td>
+                            <td class="border border-[#ebebeb] py-2 px-3 text-[#4d4d4d] text-[11px]">
+                                <span class="font-medium {{ $res->status === 'failed_minimum' ? 'text-[#ee0000]' : 'text-[#171717]' }}">
+                                    {{ $res->status === 'passed' ? 'Memenuhi Syarat' : 'Perlu Pembinaan' }}
+                                </span>
+                                @if($res->notes)
+                                    <span class="block text-[#666666] mt-0.5">{{ $res->notes }}</span>
+                                @endif
+                            </td>
+                            <td class="border border-[#ebebeb] py-2 px-3 text-right font-mono font-medium text-[#171717]">
+                                {{ number_format((float) $res->final_score, 3) }}
+                            </td>
+                            <td class="border border-[#ebebeb] py-2 px-3 text-center text-[#4d4d4d] text-[11px]">
+                                {{ $res->recommendation }}
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="7" class="border border-[#ebebeb] py-6 text-center text-[#888888]">
+                                Belum ada hasil kalkulasi untuk periode ini.
+                            </td>
+                        </tr>
+                        @endforelse
+                    @endif
                 </tbody>
             </table>
         </div>
