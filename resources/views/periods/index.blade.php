@@ -5,7 +5,7 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 border-b border-[#ebebeb] dark:border-[#262626]">
         <div>
-            <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Periode Evaluasi &amp; Kegiatan Survei</h1>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Periode Evaluasi &amp; Kegiatan Survei</h1>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -56,10 +56,10 @@
 
     <!-- Periods Table -->
     <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <div class="overflow-x-auto lg:overflow-visible">
+        <div tabindex="0" role="region" aria-label="Tabel Periode Evaluasi" class="overflow-x-auto lg:overflow-visible">
             <table class="w-full text-left border-separate border-spacing-0 text-sm">
                 <thead>
-                    <tr class="text-[#888888] dark:text-[#707070] tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <tr class="text-[#888888] dark:text-[#707070] tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-0 lg:[&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                         <th class="py-3 px-4 w-12 text-center rounded-tl-lg">#</th>
                         <th class="py-3 px-4 w-20 text-center">Tahun</th>
                         <th class="py-3 px-4">Nama Kegiatan Survei</th>
@@ -200,7 +200,7 @@
 <div id="create-period-modal" data-drawer data-open="false" class="fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
     <div data-drawer-backdrop onclick="closeDrawer('create-period-modal')" class="fixed inset-0 bg-black/80"></div>
     <div data-drawer-panel
-        class="fixed inset-y-0 right-0 w-full max-w-4xl p-3 sm:p-4 pointer-events-none">
+        class="fixed inset-y-0 right-0 w-full max-w-4xl h-[100dvh] p-2 sm:p-4 pointer-events-none">
         <form action="{{ route('periods.store') }}" method="POST"
             class="h-full flex flex-col lg:grid lg:grid-cols-12 gap-3.5 overflow-y-auto lg:overflow-hidden">
             @csrf
@@ -241,7 +241,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="create-period-start" class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tanggal Mulai <span class="text-[#ee0000]">*</span></label>
                             <input type="date" id="create-period-start" name="start_date"
@@ -314,7 +314,7 @@
                     </div>
                 </div>
 
-                <div class="shrink-0 px-5 py-3.5 flex items-center justify-between gap-2.5 border-t border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a]">
+                <div class="shrink-0 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a]">
                     <span id="create-mitra-counter" class="text-xs font-mono text-[#888888] dark:text-[#707070]">0 mitra dipilih</span>
                     <div class="flex items-center gap-2.5">
                         <button type="button" onclick="closeDrawer('create-period-modal')"
@@ -336,7 +336,7 @@
     <form id="edit-period-form" method="POST" class="flex-1 flex flex-col min-h-0">
         @csrf
         @method('PUT')
-        <div class="flex-1 flex flex-col min-h-0 overflow-y-auto px-6 py-5 space-y-4">
+        <div class="flex-1 flex flex-col min-h-0 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
             <div class="shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                     <label for="edit-period-year" class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tahun <span class="text-[#ee0000]">*</span></label>
@@ -355,7 +355,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                     <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tanggal Mulai <span class="text-[#ee0000]">*</span></label>
                     <input type="date" name="start_date" id="edit-period-start" required

@@ -3,12 +3,12 @@
 @section('content')
 <div class="space-y-2">
     <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-7 ">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 pb-4 sm:pb-7">
         <div>
-            <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Ringkasan Sistem</h1>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Ringkasan Sistem</h1>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
             @if(Auth::user()->canEvaluate())
             <a href="{{ route('evaluations.index') }}"
                 class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
@@ -84,21 +84,21 @@
                             'item' => $topList->get(1),
                             'place' => 2,
                             'order' => 'order-2 sm:order-1',
-                            'barHeight' => 'h-31 sm:h-35',
+                            'barHeight' => 'h-16 sm:h-35',
                             'avatarRing' => '',
                         ],
                         [
                             'item' => $topList->get(0),
                             'place' => 1,
                             'order' => 'order-1 sm:order-2',
-                            'barHeight' => 'h-39 sm:h-47',
+                            'barHeight' => 'h-20 sm:h-47',
                             'avatarRing' => 'ring-4 ring-[#171717]/10 dark:ring-white/15',
                         ],
                         [
                             'item' => $topList->get(2),
                             'place' => 3,
                             'order' => 'order-3 sm:order-3',
-                            'barHeight' => 'h-23 sm:h-27',
+                            'barHeight' => 'h-14 sm:h-27',
                             'avatarRing' => '',
                         ],
                     ];

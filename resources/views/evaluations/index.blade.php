@@ -6,7 +6,7 @@
         <div
             class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3 border-b border-[#ebebeb] dark:border-[#262626]">
             <div>
-                <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Penilaian Mitra
+                <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Penilaian Mitra
                     </h1>
                 <p class="text-sm text-[#888888] dark:text-[#707070] mt-1 flex flex-wrap items-center gap-1.5">
                     <span>{{ $period->survey_name }} </span>
@@ -14,11 +14,11 @@
             </div>
 
             <!-- Period Selector -->
-            <div class="flex items-center gap-2.5">
-                <span class="text-sm text-[#888888] dark:text-[#707070] font-mono shrink-0">Kegiatan:</span>
-                <div class="inline-block text-left" data-action-menu>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 w-full lg:w-auto min-w-0">
+                <span class="text-xs sm:text-sm text-[#888888] dark:text-[#707070] font-mono shrink-0">Kegiatan:</span>
+                <div class="w-full sm:w-auto text-left min-w-0" data-action-menu>
                     <button type="button" data-action-menu-trigger aria-haspopup="menu" aria-expanded="false"
-                        class="inline-flex items-center justify-between gap-2 h-9 px-3 max-w-[360px] rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] hover:border-[#a1a1a1] dark:hover:border-[#404040] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
+                        class="inline-flex items-center justify-between gap-2 h-9 px-3 w-full sm:w-auto sm:max-w-[360px] rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] hover:border-[#a1a1a1] dark:hover:border-[#404040] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
                         <span class="flex items-center gap-2 min-w-0">
                             <span class="shrink-0 px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">{{ $period->year }}</span>
                             <span class="truncate">{{ $period->survey_name }}</span>
@@ -29,7 +29,7 @@
                     </button>
 
                     <div data-action-menu-panel role="menu"
-                        class="fixed z-50 hidden max-h-72 overflow-y-auto min-w-[300px] max-w-[calc(100vw-16px)] sm:max-w-md py-1.5 rounded-lg bg-white dark:bg-[#141414] border border-[#ebebeb] dark:border-[#262626] shadow-lg text-left opacity-0 scale-95 -translate-y-1 transition duration-150 ease-out origin-top-right">
+                        class="fixed z-50 hidden max-h-72 overflow-y-auto min-w-[260px] max-w-[calc(100vw-2rem)] sm:max-w-md py-1.5 rounded-lg bg-white dark:bg-[#141414] border border-[#ebebeb] dark:border-[#262626] shadow-lg text-left opacity-0 scale-95 -translate-y-1 transition duration-150 ease-out origin-top-right">
                         @foreach ($periods as $p)
                             <a href="{{ route('evaluations.index', ['period_id' => $p->id]) }}" role="menuitem"
                                 class="flex items-center justify-between gap-3 w-full px-3 py-2 text-xs transition {{ $p->id == $period->id ? 'bg-[#fafafa] dark:bg-[#1f1f1f] font-semibold text-[#171717] dark:text-white' : 'text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#fafafa] dark:hover:bg-[#1f1f1f] hover:text-[#171717] dark:hover:text-white' }}">
@@ -57,36 +57,36 @@
                 </span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                 @if (Auth::user()->canManageParticipants())
                     <button type="button"
                         onclick="openEvalAssignModal()"
-                        class="inline-flex items-center gap-2 h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
-                        <span>Pilih Peserta Mitra</span>
+                        class="inline-flex items-center justify-center gap-2 h-9 px-3 sm:px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-xs sm:text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
+                        <span class="truncate">Pilih Peserta Mitra</span>
                         <span
-                            class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">{{ $assignedMitraIds->count() }}</span>
+                            class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none shrink-0">{{ $assignedMitraIds->count() }}</span>
                     </button>
                 @endif
                 <button type="button" onclick="openEvalHistoryDrawer()"
-                    class="inline-flex items-center gap-2 h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
+                    class="inline-flex items-center justify-center gap-2 h-9 px-3 sm:px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-xs sm:text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
                     <span>Riwayat</span>
                     <span
-                        class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-xs font-mono leading-none">{{ $totalPeriodLogs }}</span>
+                        class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-xs font-mono leading-none shrink-0">{{ $totalPeriodLogs }}</span>
                 </button>
 
                 @if (Auth::user()->canEvaluate())
                     <button type="submit" form="eval-form" data-loading-text="Menyimpan..."
-                        class="h-9 px-3.5 inline-flex items-center justify-center gap-2 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
+                        class="h-9 px-3 sm:px-3.5 inline-flex items-center justify-center gap-2 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-xs sm:text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
                         Simpan Perubahan
                     </button>
 
                     <button type="submit" form="eval-form" name="run_saw" value="1" data-loading-text="Memproses SAW..."
-                        class="h-9 px-4 inline-flex items-center justify-center gap-2 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
+                        class="col-span-2 sm:col-span-1 h-9 px-4 inline-flex items-center justify-center gap-2 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-xs sm:text-sm font-medium transition">
                         Simpan & Proses SAW
                     </button>
                 @else
                     <span
-                        class="text-xs font-mono px-3 py-1.5 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#888888] dark:text-[#707070]">
+                        class="col-span-2 sm:col-span-1 text-center text-xs font-mono px-3 py-1.5 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#888888] dark:text-[#707070]">
                         Mode Lihat (Read-Only)
                     </span>
                 @endif
@@ -161,7 +161,7 @@
                     </datalist>
                 @endforeach
 
-                <div class="overflow-x-auto">
+                <div tabindex="0" role="region" aria-label="Tabel Penilaian Mitra" class="overflow-x-auto">
                     <table data-sticky-scroll-header class="w-full text-left border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr

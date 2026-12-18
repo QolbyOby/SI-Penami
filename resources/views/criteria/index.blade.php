@@ -5,10 +5,10 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 ">
         <div>
-            <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Kriteria & Pembobotan Otomatis (ROC)</h1>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Kriteria & Pembobotan Otomatis (ROC)</h1>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
             <span class="text-sm font-mono px-3 py-1.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] text-[#171717] dark:text-[#ededed]">
                 Total: <strong class="font-semibold">{{ number_format($totalActiveWeight * 100, 1) }}%</strong>
             </span>
@@ -23,10 +23,10 @@
 
     <!-- Criteria Table Card (Vercel Data Table style) -->
     <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <div class="overflow-x-auto lg:overflow-visible">
+        <div tabindex="0" role="region" aria-label="Tabel Kriteria dan Bobot ROC" class="overflow-x-auto lg:overflow-visible">
             <table class="w-full text-left border-separate border-spacing-0 text-sm">
                 <thead>
-                    <tr class="text-[#888888] dark:text-[#707070] uppercase tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <tr class="text-[#888888] dark:text-[#707070] uppercase tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-0 lg:[&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                         <th class="py-3 px-4 w-20 text-center rounded-tl-lg">Prioritas</th>
                         <th class="py-3 px-4">Nama Kriteria</th>
                         <th class="py-3 px-4">Arah Penilaian</th>

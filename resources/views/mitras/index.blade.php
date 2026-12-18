@@ -12,7 +12,7 @@
             </div>
 
             @if (Auth::user()->canManageMaster())
-                <div class="flex items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="openModal('import-modal')"
                         class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-[#171717] dark:text-[#ededed] text-sm font-medium transition">
                         <span>Impor CSV</span>
@@ -29,8 +29,8 @@
         <div
             class="bg-white dark:bg-[#0a0a0a] rounded-lg p-3.5 border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             <form method="GET" action="{{ route('mitras.index') }}"
-                class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-sm">
-                <div class="sm:col-span-3">
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 text-sm">
+                <div class="sm:col-span-2 lg:col-span-3">
                     <input type="text" name="search" value="{{ request('search') }}"
                         placeholder="Cari NIK, ID Sobat, email, nama..."
                         class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] text-sm">
@@ -60,23 +60,23 @@
                     ];
                 @endphp
 
-                <div class="sm:col-span-2">
+                <div class="lg:col-span-2">
                     <x-select name="year" :value="$selectedYear" :options="$mitraYearOptions" :mono="true" />
                 </div>
 
-                <div class="sm:col-span-2">
+                <div class="lg:col-span-2">
                     <x-select name="min_activities" :value="$minActivities ?? ''" :options="$mitraLoadOptions" />
                 </div>
 
-                <div class="sm:col-span-2">
+                <div class="lg:col-span-2">
                     <x-select name="district" :value="request('district', '')" :options="$mitraDistrictOptions" />
                 </div>
 
-                <div class="sm:col-span-2">
+                <div class="lg:col-span-2">
                     <x-select name="status" :value="request('status', '')" :options="$mitraStatusOptions" />
                 </div>
 
-                <div class="sm:col-span-1 flex items-center gap-1">
+                <div class="sm:col-span-2 lg:col-span-1 flex items-center gap-1">
                     <button type="submit"
                         class="flex-1 h-9 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
                         Saring
@@ -92,11 +92,11 @@
         <!-- Data Table -->
         <div
             class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-            <div class="overflow-x-auto lg:overflow-visible">
+            <div tabindex="0" role="region" aria-label="Tabel Direktori Mitra Statistik" class="overflow-x-auto lg:overflow-visible">
                 <table class="w-full text-left border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
-                            class="text-[#888888] dark:text-[#707070] tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                            class="text-[#888888] dark:text-[#707070] tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-0 lg:[&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                             <th class="py-3 px-4 w-12 text-center rounded-tl-lg">No</th>
                             <th class="py-3 px-4">Nama Mitra</th>
                             <th class="py-3 px-4">Kecamatan</th>

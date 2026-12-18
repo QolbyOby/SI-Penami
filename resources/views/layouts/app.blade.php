@@ -60,12 +60,21 @@
             --mute: #707070;
         }
 
+        html {
+            scroll-padding-top: 4rem;
+        }
+
         body {
             font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             font-size: 15px;
             letter-spacing: -0.015em;
             color: var(--ink);
             background-color: var(--canvas-soft);
+            overflow-wrap: break-word;
+        }
+
+        h1, h2, h3 {
+            text-wrap: balance;
         }
 
         .font-mono,
@@ -163,31 +172,33 @@
 
     <!-- Mobile Top Header Bar (< lg) -->
     <header
-        class="lg:hidden sticky top-0 z-40 bg-white dark:bg-[#0a0a0a] border-b border-[#ebebeb] dark:border-[#262626] px-4 h-14 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-            {{-- <button type="button" id="sidebar-open-btn" class="p-2 rounded-md text-[#4d4d4d] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-[#141414] transition" aria-label="Open Navigation">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+        class="lg:hidden sticky top-0 z-40 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#ebebeb] dark:border-[#262626] px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <button type="button" id="sidebar-open-btn"
+                class="w-10 h-10 -ml-1.5 inline-flex items-center justify-center rounded-md text-[#4d4d4d] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-[#141414] transition shrink-0"
+                aria-label="Buka Navigasi" aria-expanded="false" aria-controls="sidebar">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                 </svg>
-            </button> --}}
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-[#171717] dark:text-white">
+            </button>
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-[#171717] dark:text-white min-w-0">
                 <x-logo class="h-5" />
-                <span class="text-base font-semibold tracking-tight">MANTRA</span>
+                <span class="text-base font-semibold tracking-tight truncate">MANTRA</span>
             </a>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 shrink-0">
             <span
-                class="text-xs font-mono font-medium text-[#4d4d4d] dark:text-[#a1a1a1] bg-[#f5f5f5] dark:bg-[#141414] px-2.5 py-1 rounded border border-[#ebebeb] dark:border-[#262626]">
+                class="text-[11px] sm:text-xs font-mono font-medium text-[#4d4d4d] dark:text-[#a1a1a1] bg-[#f5f5f5] dark:bg-[#141414] px-2 py-1 rounded border border-[#ebebeb] dark:border-[#262626] max-w-[105px] truncate">
                 {{ Auth::user()->roleLabel() }}
             </span>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit"
-                    class="text-xs text-[#888888] dark:text-[#707070] hover:text-black dark:hover:text-white p-2"
-                    title="Keluar">
+                    class="w-9 h-9 inline-flex items-center justify-center rounded-md text-[#888888] dark:text-[#707070] hover:text-black dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-[#141414] transition"
+                    title="Keluar" aria-label="Keluar">
                     <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="1.75"
-                        viewBox="0 0 24 24">
+                        viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
                     </svg>
@@ -197,7 +208,7 @@
     </header>
 
     <!-- Mobile Sidebar Drawer Backdrop -->
-    <div id="mobile-sidebar-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden transition-opacity">
+    <div id="mobile-sidebar-backdrop" class="lg:hidden fixed inset-0 bg-black/80 z-40 hidden transition-opacity" aria-hidden="true">
     </div>
 
     <!-- App Shell Wrapper (Sidebar + Main) -->
@@ -205,7 +216,7 @@
 
         <!-- Sidebar Navigation (Desktop Fixed & Mobile Drawer) -->
         <aside id="sidebar"
-            class="fixed inset-y-0 left-0 z-50 lg:z-30 w-64 bg-white dark:bg-[#0a0a0a] border-r border-[#ebebeb] dark:border-[#262626] flex flex-col justify-between transition-transform duration-200 ease-in-out -translate-x-full lg:translate-x-0 select-none">
+            class="fixed inset-y-0 left-0 z-50 lg:z-30 w-[min(17.5rem,84vw)] lg:w-64 h-[100dvh] bg-white dark:bg-[#0a0a0a] border-r border-[#ebebeb] dark:border-[#262626] flex flex-col justify-between transition-transform duration-200 ease-in-out -translate-x-full lg:translate-x-0 select-none">
 
             <!-- Sidebar Header & Brand -->
             <div class="shrink-0">
@@ -223,8 +234,8 @@
                     <div class="flex items-center gap-1.5">
                         <!-- Mobile close button -->
                         <button type="button" id="sidebar-close-btn"
-                            class="lg:hidden p-1 text-[#888888] dark:text-[#707070] hover:text-black dark:hover:text-white rounded"
-                            aria-label="Close Navigation">
+                            class="lg:hidden w-9 h-9 -mr-1 inline-flex items-center justify-center text-[#888888] dark:text-[#707070] hover:text-black dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-[#141414] rounded-md transition"
+                            aria-label="Tutup Navigasi">
                             <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -524,18 +535,38 @@
             const closeBtn = document.getElementById('sidebar-close-btn');
 
             function openSidebar() {
+                if (!sidebar || !backdrop) return;
                 sidebar.classList.remove('-translate-x-full');
                 backdrop.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+                if (closeBtn) closeBtn.focus({ preventScroll: true });
             }
 
-            function closeSidebar() {
+            function closeSidebar(restoreFocus = false) {
+                if (!sidebar || !backdrop) return;
                 sidebar.classList.add('-translate-x-full');
                 backdrop.classList.add('hidden');
+                document.body.style.overflow = '';
+                if (openBtn) {
+                    openBtn.setAttribute('aria-expanded', 'false');
+                    if (restoreFocus) openBtn.focus({ preventScroll: true });
+                }
             }
 
             if (openBtn) openBtn.addEventListener('click', openSidebar);
-            if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
-            if (backdrop) backdrop.addEventListener('click', closeSidebar);
+            if (closeBtn) closeBtn.addEventListener('click', () => closeSidebar(true));
+            if (backdrop) backdrop.addEventListener('click', () => closeSidebar(true));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && backdrop && !backdrop.classList.contains('hidden')) {
+                    closeSidebar(true);
+                }
+            });
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024 && backdrop && !backdrop.classList.contains('hidden')) {
+                    closeSidebar(false);
+                }
+            }, { passive: true });
 
             // Reactive 3-State Theme Controller (System / Light / Dark)
             const themeButtons = document.querySelectorAll('[data-theme-btn]');

@@ -5,7 +5,7 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 ">
         <div>
-            <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed] flex items-center gap-3">
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed] flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <span>{{ $mitra->name }}</span>
                 @if($mitra->is_active)
                     <span class="text-xs font-mono px-2 py-0.5 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#171717] dark:text-[#ededed] font-normal">
@@ -112,10 +112,10 @@
             <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Riwayat Penilaian Per Kegiatan Survei BPS</span>
         </div>
 
-        <div class="overflow-x-auto lg:overflow-visible">
+        <div tabindex="0" role="region" aria-label="Riwayat Penilaian Mitra" class="overflow-x-auto lg:overflow-visible">
             <table class="w-full text-left border-separate border-spacing-0 text-sm">
                 <thead>
-                    <tr class="text-[#888888] dark:text-[#707070] uppercase tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <tr class="text-[#888888] dark:text-[#707070] uppercase tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-0 lg:[&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                         <th class="py-3 px-4 w-12 text-center">#</th>
                         <th class="py-3 px-4">Nama Kegiatan</th>
                         <th class="py-3 px-4 w-28 text-center">Tanggal</th>

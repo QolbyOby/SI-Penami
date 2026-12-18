@@ -5,7 +5,7 @@
     <!-- Header -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3">
         <div>
-            <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
                 Kalender Kegiatan &amp; Pemerataan Beban Kerja Mitra
             </h1>
         </div>
@@ -115,7 +115,7 @@
             </div>
         </div>
 
-        <div class="p-5 overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Kalender Jadwal Kegiatan" class="p-4 sm:p-5 overflow-x-auto">
             @if(empty($timelinePeriods))
                 <p class="text-sm text-center text-[#888888] dark:text-[#707070] py-4">
                     Belum ada kegiatan pada tahun {{ $selectedYear }}.
@@ -128,7 +128,7 @@
                 <div class="min-w-[1320px] space-y-2.5 pb-4">
                     <!-- Header Bulan -->
                     <div class="flex items-center gap-4 pb-2.5 border-b border-[#ebebeb] dark:border-[#262626]">
-                        <div class="w-80 shrink-0 pr-4 text-xs font-mono uppercase tracking-wider text-[#888888] dark:text-[#707070]">
+                        <div class="w-56 sm:w-80 shrink-0 pr-4 text-xs font-mono uppercase tracking-wider text-[#888888] dark:text-[#707070]">
                             Kegiatan Survei
                         </div>
                         <div class="flex-1 min-w-[980px] grid grid-cols-12 text-center text-[11px] font-mono uppercase text-[#888888] dark:text-[#707070]">
@@ -150,7 +150,7 @@
                             $fullDateRange = $startLabel.' '.$p->start_date->format('Y').' – '.$endLabel.' '.$p->end_date->format('Y');
                         @endphp
                         <div class="flex items-center gap-4 py-1.5 border-b border-[#ebebeb]/50 dark:border-[#262626]/50 last:border-b-0">
-                            <div class="w-80 shrink-0 pr-4 min-w-0">
+                            <div class="w-56 sm:w-80 shrink-0 pr-4 min-w-0">
                                 <div class="flex items-center gap-2">
                                     <span class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#fafafa] dark:bg-[#141414] border border-[#ebebeb] dark:border-[#262626] text-[#666666] dark:text-[#a1a1a1]">
                                         K{{ $idx + 1 }}
@@ -321,12 +321,12 @@
             </div>
         </form>
 
-        <div class="overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Matriks Mapping Petugas" class="overflow-x-auto">
             <table data-sticky-scroll-header class="w-full text-left border-separate border-spacing-0 text-sm">
                 <thead>
                     <tr class="text-[#888888] dark:text-[#707070] tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-0 [&_th]:z-20 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                         <th class="py-3 px-3 w-10 text-center">#</th>
-                        <th class="left-0 !z-30 py-3 px-4 min-w-[220px] border-r border-[#ebebeb] dark:border-[#262626] shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.5)]">Mitra Statistik (Master)</th>
+                        <th class="left-0 !z-30 py-3 px-3 sm:px-4 min-w-[155px] max-w-[175px] sm:min-w-[220px] sm:max-w-none border-r border-[#ebebeb] dark:border-[#262626] shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.5)]">Mitra Statistik (Master)</th>
                         @foreach($periods as $idx => $p)
                             <th class="py-3 px-2 text-center uppercase min-w-[78px]" title="{{ ($p->survey_name).' ('.$p->start_date->translatedFormat('d M Y').' – '.$p->end_date->translatedFormat('d M Y').')' }}">
                                 <div class="text-[#171717] dark:text-[#ededed]">K{{ $idx + 1 }}</div>
@@ -349,8 +349,8 @@
                             <td class="py-3 px-3 text-center font-mono text-xs text-[#888888] dark:text-[#707070]">
                                 {{ $rowNum }}
                             </td>
-                            <td class="sticky left-0 z-10 py-3 px-4 bg-white dark:bg-[#0a0a0a] group-hover:bg-[#fafafa] dark:group-hover:bg-[#141414] border-r border-[#ebebeb] dark:border-[#262626] shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.5)] transition-colors">
-                                <div class="flex items-center justify-between gap-2">
+                            <td class="sticky left-0 z-10 py-3 px-3 sm:px-4 max-w-[175px] sm:max-w-none bg-white dark:bg-[#0a0a0a] group-hover:bg-[#fafafa] dark:group-hover:bg-[#141414] border-r border-[#ebebeb] dark:border-[#262626] shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.5)] transition-colors">
+                                <div class="flex flex-wrap items-center justify-between gap-1.5">
                                     @if(Auth::user()->isAdmin() || Auth::user()->isViewer())
                                         <a href="{{ route('mitras.show', $row->mitra_id) }}" class="font-medium text-[#171717] dark:text-[#ededed] hover:text-[#0070f3] block">
                                             {{ $row->mitra->name }}
@@ -470,7 +470,7 @@
     <!-- Modal Histori Survei Mitra -->
     <x-modal id="history-modal" title="Histori Beban Kegiatan" title-id="hist-title" subtitle-id="hist-subtitle"
         max-width="max-w-3xl">
-        <div class="grid grid-cols-3 gap-3 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-sm">
             <div class="p-3 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414]">
                 <span class="text-xs font-mono text-[#888888] dark:text-[#707070] block">Total Kegiatan</span>
                 <span id="hist-count" class="text-xl font-mono font-semibold text-[#171717] dark:text-[#ededed]">0</span>

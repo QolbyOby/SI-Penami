@@ -6,14 +6,14 @@
         <div
             class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3 border-b border-[#ebebeb] dark:border-[#262626]">
             <div>
-                <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Tahapan Perhitungan
+                <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Tahapan Perhitungan
                     Metode SAW</h1>
             </div>
 
-            <div class="flex items-center gap-2.5">
-                <div class="inline-block text-left" data-action-menu>
+            <div class="flex items-center gap-2.5 w-full lg:w-auto min-w-0">
+                <div class="w-full sm:w-auto text-left min-w-0" data-action-menu>
                     <button type="button" data-action-menu-trigger aria-haspopup="menu" aria-expanded="false"
-                        class="inline-flex items-center justify-between gap-2 h-9 px-3 max-w-[360px] rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] hover:border-[#a1a1a1] dark:hover:border-[#404040] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
+                        class="inline-flex items-center justify-between gap-2 h-9 px-3 w-full sm:w-auto sm:max-w-[360px] rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] hover:border-[#a1a1a1] dark:hover:border-[#404040] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
                         <span class="flex items-center gap-2 min-w-0">
                             <span class="shrink-0 px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">{{ $period->year }}</span>
                             <span class="truncate">{{ $period->survey_name }}</span>
@@ -24,7 +24,7 @@
                     </button>
 
                     <div data-action-menu-panel role="menu"
-                        class="fixed z-50 hidden max-h-72 overflow-y-auto min-w-[280px] max-w-[calc(100vw-16px)] sm:max-w-md py-1.5 rounded-lg bg-white dark:bg-[#141414] border border-[#ebebeb] dark:border-[#262626] shadow-lg text-left opacity-0 scale-95 -translate-y-1 transition duration-150 ease-out origin-top-right">
+                        class="fixed z-50 hidden max-h-72 overflow-y-auto min-w-[260px] max-w-[calc(100vw-2rem)] sm:max-w-md py-1.5 rounded-lg bg-white dark:bg-[#141414] border border-[#ebebeb] dark:border-[#262626] shadow-lg text-left opacity-0 scale-95 -translate-y-1 transition duration-150 ease-out origin-top-right">
                         @foreach ($periods as $p)
                             <a href="{{ route('calculations.show', $p) }}" role="menuitem"
                                 class="flex items-center gap-2 w-full px-3 py-2 text-xs transition {{ $p->id == $period->id ? 'bg-[#fafafa] dark:bg-[#1f1f1f] font-semibold text-[#171717] dark:text-white' : 'text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#fafafa] dark:hover:bg-[#1f1f1f] hover:text-[#171717] dark:hover:text-white' }}">
@@ -59,7 +59,7 @@
             <div
                 class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
                 <div
-                    class="px-5 py-3.5 rounded-t-lg border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
+                    class="px-4 sm:px-5 py-3.5 rounded-t-lg border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex flex-wrap items-center justify-between gap-2">
                     <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Tahap 0: Pembobotan Rank Order
                         Centroid (ROC)</span>
                     <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">W_k = (1/K) &Sigma; (1/i)</span>
@@ -111,7 +111,7 @@
             <div
                 class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
                 <div
-                    class="px-5 py-3.5 rounded-t-lg border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
+                    class="px-4 sm:px-5 py-3.5 rounded-t-lg border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex flex-wrap items-center justify-between gap-2">
                     <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Tahap 1: Matriks Keputusan
                         (X)</span>
                     <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">Nilai mentah hasil evaluasi</span>
@@ -198,7 +198,7 @@
             <div
                 class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
                 <div
-                    class="px-5 py-3.5 rounded-t-lg border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
+                    class="px-4 sm:px-5 py-3.5 rounded-t-lg border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex flex-wrap items-center justify-between gap-2">
                     <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Tahap 2: Matriks Normalisasi
                         (R)</span>
                     <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">Benefit: Xij/Max &bull; Cost:
@@ -251,7 +251,7 @@
             <div
                 class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
                 <div
-                    class="px-5 py-3.5 rounded-t-lg border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center justify-between">
+                    class="px-4 sm:px-5 py-3.5 rounded-t-lg border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex flex-wrap items-center justify-between gap-2">
                     <span class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Tahap 3: Nilai Preferensi (V)
                         &amp; Perangkingan</span>
                     <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">V_i = &Sigma; (R_ij &times;

@@ -53,7 +53,7 @@
 </head>
 
 <body
-    class="relative min-h-full flex items-center justify-center p-4 bg-[#fafafa] dark:bg-[#000000] text-[#171717] dark:text-[#ededed] antialiased">
+    class="relative min-h-full flex items-center justify-center p-3 sm:p-4 bg-[#fafafa] dark:bg-[#000000] text-[#171717] dark:text-[#ededed] antialiased">
     <!-- Full-Bleed Blurred Background Image -->
     <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
         <img src="{{ asset('img/bg-login.webp') }}" alt=""
@@ -64,11 +64,11 @@
     <div class="relative z-10 w-full max-w-[400px]">
         <!-- Auth Card -->
         <div
-            class="bg-white/92 dark:bg-[#0a0a0a]/90 backdrop-blur-md rounded-xl p-7 border border-[#ebebeb]/90 dark:border-[#262626] shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)] space-y-6">
+            class="bg-white/92 dark:bg-[#0a0a0a]/90 backdrop-blur-md rounded-xl p-5 sm:p-7 border border-[#ebebeb]/90 dark:border-[#262626] shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)] space-y-5 sm:space-y-6">
             <div class="text-center space-y-1.5">
-                <x-logo class="h-9 mx-auto mb-3" />
-                <h1 class="text-2xl font-semibold tracking-tight text-[#171717] dark:text-white">Masuk ke MANTRA</h1>
-                <p class="text-sm text-[#666666] dark:text-[#888888]">Manajemen &amp; Penilaian Mitra Statistik</p>
+                <x-logo class="h-8 sm:h-9 mx-auto mb-3" />
+                <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#171717] dark:text-white">Masuk ke MANTRA</h1>
+                <p class="text-xs sm:text-sm text-[#666666] dark:text-[#888888]">Manajemen &amp; Penilaian Mitra Statistik</p>
             </div>
 
             @if (session('error'))
@@ -122,9 +122,9 @@
                 </button>
 
                 @if (config('services.turnstile.site_key'))
-                    <div class="flex justify-center pt-1">
-                        <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}"
-                            data-action="login" data-theme="auto"></div>
+                    <div class="w-full pt-1 flex justify-center overflow-hidden">
+                        <div class="cf-turnstile w-full" data-sitekey="{{ config('services.turnstile.site_key') }}"
+                            data-action="login" data-theme="auto" data-size="flexible"></div>
                     </div>
                 @endif
             </form>

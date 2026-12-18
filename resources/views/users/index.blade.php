@@ -5,7 +5,7 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3  ">
         <div>
-            <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Manajemen Akun &amp; Role</h1>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Manajemen Akun &amp; Role</h1>
         </div>
 
         <button type="button" onclick="openModal('create-user-modal')"
@@ -34,9 +34,9 @@
 
     <!-- Filter Bar -->
     <form method="GET" action="{{ route('users.index') }}"
-        class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-wrap items-center gap-2.5">
+        class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
         <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama atau email..."
-            class="flex-1 min-w-[200px] h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
+            class="w-full sm:flex-1 sm:min-w-[200px] h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
         @php
             $userRoleOptions = [
                 ['value' => '', 'label' => 'Semua Role'],
@@ -47,23 +47,25 @@
             ];
         @endphp
         <x-select name="role" :value="$roleFilter" :options="$userRoleOptions"
-            :full-width="false" :mono="true" class="min-w-[170px]" />
-        <button type="submit" class="h-9 px-4 rounded-md bg-[#171717] text-white dark:bg-white dark:text-black text-sm font-medium">
-            Saring
-        </button>
-        @if($roleFilter !== '' || $search !== '')
-            <a href="{{ route('users.index') }}" class="h-9 px-3 inline-flex items-center rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs font-mono text-[#666666] dark:text-[#a1a1a1]">
-                Reset
-            </a>
-        @endif
+            :full-width="false" :mono="true" class="w-full sm:w-auto sm:min-w-[170px]" />
+        <div class="flex items-center gap-2">
+            <button type="submit" class="flex-1 sm:flex-none h-9 px-4 rounded-md bg-[#171717] text-white dark:bg-white dark:text-black text-sm font-medium">
+                Saring
+            </button>
+            @if($roleFilter !== '' || $search !== '')
+                <a href="{{ route('users.index') }}" class="h-9 px-3 inline-flex items-center justify-center rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs font-mono text-[#666666] dark:text-[#a1a1a1]">
+                    Reset
+                </a>
+            @endif
+        </div>
     </form>
 
     <!-- Users Table -->
     <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <div class="overflow-x-auto lg:overflow-visible">
+        <div tabindex="0" role="region" aria-label="Tabel Manajemen Akun Pengguna" class="overflow-x-auto lg:overflow-visible">
             <table class="w-full text-left border-separate border-spacing-0 text-sm">
                 <thead>
-                    <tr class="text-[#888888] dark:text-[#707070] uppercase tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <tr class="text-[#888888] dark:text-[#707070] uppercase tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-0 lg:[&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                         <th class="py-3 px-4 w-12 text-center rounded-tl-lg">#</th>
                         <th class="py-3 px-4">Nama Pengguna</th>
                         <th class="py-3 px-4">Email Login</th>

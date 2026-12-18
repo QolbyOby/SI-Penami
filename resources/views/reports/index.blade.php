@@ -5,7 +5,7 @@
     <!-- Header -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3 ">
         <div>
-            <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Laporan &amp; Perangkingan Akhir</h1>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Laporan &amp; Perangkingan Akhir</h1>
         </div>
 
         @php
@@ -63,7 +63,7 @@
 
     <!-- Filter Bar -->
     <div class="bg-white dark:bg-[#0a0a0a] rounded-lg p-3.5 border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-sm">
+        <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 text-sm">
             <input type="hidden" name="mode" value="{{ $mode }}">
             @if($mode === 'period' && $period)
                 <input type="hidden" name="period_id" value="{{ $period->id }}">
@@ -87,12 +87,12 @@
                 );
             @endphp
 
-            <div class="sm:col-span-2">
+            <div class="lg:col-span-2">
                 <x-select name="year" :value="$selectedYear" :options="$reportYearOptions" :mono="true" />
             </div>
 
             @if($mode === 'period')
-            <div class="sm:col-span-3" data-action-menu>
+            <div class="sm:col-span-2 lg:col-span-3" data-action-menu>
                 <button type="button" data-action-menu-trigger data-action-menu-align="left" aria-haspopup="menu" aria-expanded="false"
                     class="w-full h-9 px-2.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] hover:border-[#a1a1a1] dark:hover:border-[#404040] text-sm font-medium text-[#171717] dark:text-[#ededed] flex items-center justify-between gap-2 transition">
                     @if($period)
@@ -123,20 +123,20 @@
             </div>
             @endif
 
-            <div class="{{ $mode === 'period' ? 'sm:col-span-2' : 'sm:col-span-3' }}">
+            <div class="{{ $mode === 'period' ? 'lg:col-span-2' : 'lg:col-span-3' }}">
                 <x-select name="min_activities" :value="$minActivities ?? ''" :options="$reportLoadOptions" />
             </div>
 
-            <div class="{{ $mode === 'period' ? 'sm:col-span-2' : 'sm:col-span-3' }}">
+            <div class="{{ $mode === 'period' ? 'lg:col-span-2' : 'lg:col-span-3' }}">
                 <x-select name="district" :value="request('district', '')" :options="$reportDistrictOptions" />
             </div>
 
-            <div class="{{ $mode === 'period' ? 'sm:col-span-2' : 'sm:col-span-3' }}">
+            <div class="{{ $mode === 'period' ? 'lg:col-span-2' : 'lg:col-span-3' }}">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau NIK..."
                     class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] text-sm">
             </div>
 
-            <div class="sm:col-span-1 flex items-center gap-1">
+            <div class="sm:col-span-2 lg:col-span-1 flex items-center gap-1">
                 <button type="submit" class="w-full h-9 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
                     Saring
                 </button>
@@ -146,10 +146,10 @@
 
     <!-- Ranked Table -->
     <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <div class="overflow-x-auto lg:overflow-visible">
+        <div tabindex="0" role="region" aria-label="Tabel Laporan Perangkingan Mitra" class="overflow-x-auto lg:overflow-visible">
             <table class="w-full text-left border-separate border-spacing-0 text-sm">
                 <thead>
-                    <tr class="text-[#888888] dark:text-[#707070] uppercase tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <tr class="text-[#888888] dark:text-[#707070] uppercase tracking-wider font-mono text-xs [&_th]:sticky [&_th]:top-0 lg:[&_th]:top-14 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                         <th class="py-3 px-4 w-20 text-center rounded-tl-lg">Peringkat</th>
                         <th class="py-3 px-4">Nama Mitra</th>
                         <th class="py-3 px-4">Kecamatan</th>
@@ -402,7 +402,7 @@
     <!-- Modal Histori Survei Mitra (Tanpa Keluar Halaman) -->
     <x-modal id="history-modal" title="Histori Kegiatan Mitra" title-id="hist-title" subtitle-id="hist-subtitle"
         max-width="max-w-3xl">
-        <div class="grid grid-cols-2 gap-3 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-sm">
             <div class="p-3 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414]">
                 <span class="text-xs font-mono text-[#888888] dark:text-[#707070] block">Total Kegiatan Diikuti</span>
                 <span id="hist-count" class="text-xl font-mono font-semibold text-[#171717] dark:text-[#ededed]">0</span>
