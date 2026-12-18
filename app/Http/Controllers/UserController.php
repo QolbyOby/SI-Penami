@@ -6,7 +6,9 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -73,17 +75,31 @@ class UserController extends Controller
             return back()->with('error', 'Anda tidak dapat menurunkan role Admin akun Anda sendiri.');
         }
 
+        $passwordChanged = ! empty($validated['password']);
+        $roleChanged = $user->role !== $validated['role'];
+
         $payload = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
         ];
 
-        if (! empty($validated['password'])) {
+        if ($passwordChanged) {
             $payload['password'] = Hash::make($validated['password']);
         }
 
         $user->update($payload);
+
+        if ($passwordChanged) {
+            $user->forceFill(['remember_token' => Str::random(60)])->save();
+        }
+
+        if ($passwordChanged || $roleChanged) {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $user->id)
+                ->when($user->id === Auth::id(), fn ($q) => $q->where('id', '!=', $request->session()->getId()))
+                ->delete();
+        }
 
         return redirect()->route('users.index')
             ->with('success', 'Akun "'.$user->name.'" berhasil diperbarui.');
@@ -95,7 +111,13 @@ class UserController extends Controller
             return back()->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
         }
 
+        $userId = $user->id;
         $name = $user->name;
+
+        DB::table(config('session.table', 'sessions'))
+            ->where('user_id', $userId)
+            ->delete();
+
         $user->delete();
 
         return redirect()->route('users.index')

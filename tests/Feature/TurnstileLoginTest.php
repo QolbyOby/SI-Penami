@@ -68,3 +68,77 @@ test('login rejects missing token, mismatched action, mismatched hostname, repla
     'replayed token' => [['cf-turnstile-response' => 'replayed'], ['success' => false, 'error-codes' => ['timeout-or-duplicate']], 200],
     'upstream 500 fail closed' => [['cf-turnstile-response' => 'tok'], 'upstream error', 500],
 ]);
+
+test('login throttles after 5 failed password attempts even with valid turnstile token', function () {
+    Http::fake([
+        'https://challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response([
+            'success' => true,
+            'action' => 'login',
+            'hostname' => 'localhost',
+        ], 200),
+    ]);
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->from(route('login'))->post(route('login.post'), [
+            'email' => 'admin@bps.go.id',
+            'password' => 'wrong-password',
+            'cf-turnstile-response' => 'valid-token-'.$i,
+        ])->assertSessionHasErrors('email');
+    }
+
+    $blocked = $this->followingRedirects()->from(route('login'))->post(route('login.post'), [
+        'email' => 'admin@bps.go.id',
+        'password' => 'password123',
+        'cf-turnstile-response' => 'valid-token-6',
+    ]);
+
+    $blocked->assertOk();
+    $blocked->assertSee('Terlalu banyak percobaan masuk');
+    $this->assertGuest();
+});
+
+test('updating password or deleting user revokes active database sessions', function () {
+    $target = User::factory()->create([
+        'email' => 'pegawai-sec@bps.go.id',
+        'password' => bcrypt('oldpass'),
+        'role' => 'pegawai',
+        'remember_token' => 'old-remember-token',
+    ]);
+
+    \Illuminate\Support\Facades\DB::table('sessions')->insert([
+        [
+            'id' => 'sess-target-1',
+            'user_id' => $target->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'Pest',
+            'payload' => 'dummy',
+            'last_activity' => time(),
+        ],
+    ]);
+
+    $this->actingAs($this->user)->put(route('users.update', $target), [
+        'name' => $target->name,
+        'email' => $target->email,
+        'role' => 'pegawai',
+        'password' => 'newpass',
+    ])->assertRedirect(route('users.index'));
+
+    expect(\Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $target->id)->count())->toBe(0);
+    expect($target->fresh()->remember_token)->not->toBe('old-remember-token');
+
+    \Illuminate\Support\Facades\DB::table('sessions')->insert([
+        [
+            'id' => 'sess-target-2',
+            'user_id' => $target->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'Pest',
+            'payload' => 'dummy',
+            'last_activity' => time(),
+        ],
+    ]);
+
+    $this->actingAs($this->user)->delete(route('users.destroy', $target))
+        ->assertRedirect(route('users.index'));
+
+    expect(\Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $target->id)->count())->toBe(0);
+});
