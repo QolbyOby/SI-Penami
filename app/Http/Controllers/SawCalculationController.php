@@ -37,12 +37,11 @@ class SawCalculationController extends Controller
         $periods = EvaluationPeriod::query()->orderByDesc('year')->latest('id')->get();
 
         // Ambil hasil SAW yang sudah tersimpan
-        $sawResults = $period->sawResults()->with('mitra')->orderBy('rank')->get();
+        $sawResults = $period->sawResults()->with('mitra:id,name,district')->orderBy('rank')->get();
 
         // Ambil raw matrix X (di-key berdasarkan mitra_id, lalu criterion_id agar sesuai dengan akses di view)
         $evaluations = Evaluation::query()
             ->where('evaluation_period_id', $period->id)
-            ->with(['mitra', 'criterion'])
             ->get()
             ->groupBy('mitra_id')
             ->map(fn ($group) => $group->keyBy('criterion_id'));

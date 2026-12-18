@@ -382,7 +382,7 @@ class WorkloadController extends Controller
                     $overlapsByPeriod[$p1->id][] = [
                         'period_id' => $p2->id,
                         'name' => $p2->survey_name,
-                        'overlap_range' => $overlapStart->format('d/m').' – '.$overlapEnd->format('d/m/Y'),
+                        'overlap_range' => $overlapStart->translatedFormat('d M').' – '.$overlapEnd->translatedFormat('d M Y'),
                         'shared_mitras' => $sharedMitras,
                     ];
                 }
@@ -462,7 +462,7 @@ class WorkloadController extends Controller
                     'period_id' => $p->id,
                     'year' => $p->year,
                     'survey_name' => $p->survey_name,
-                    'date_range' => $p->start_date->format('d/m/Y').' – '.$p->end_date->format('d/m/Y'),
+                    'date_range' => $p->start_date->translatedFormat('d M Y').' – '.$p->end_date->translatedFormat('d M Y'),
                     'is_conflict' => (bool) ($cell['is_conflict'] ?? false),
                     'rank' => $saw?->rank,
                     'final_score' => $saw ? number_format((float) $saw->final_score, 3) : 'Belum Diproses',

@@ -72,18 +72,25 @@ Route::middleware('auth')->group(function () {
         Route::get('/evaluations', [EvaluationController::class, 'index'])->name('evaluations.index');
     });
 
-    // Akses Read-Only Master, Periode, Laporan, & Kalender Beban Kerja (Admin, Viewer, Ketua Tim)
-    Route::middleware('role:admin,viewer,ketua_tim')->group(function () {
+    // Akses Read-Only Master, Kriteria, & Periode (Admin & Viewer)
+    Route::middleware('role:admin,viewer')->group(function () {
         Route::get('/criteria', [CriterionController::class, 'index'])->name('criteria.index');
         Route::get('/mitras', [MitraController::class, 'index'])->name('mitras.index');
         Route::get('/mitras/{mitra}', [MitraController::class, 'show'])->whereNumber('mitra')->name('mitras.show');
         Route::get('/periods', [EvaluationPeriodController::class, 'index'])->name('periods.index');
+    });
 
+    // Akses Kalender & Beban Kerja (Admin, Viewer, Pegawai)
+    Route::middleware('role:admin,viewer,pegawai')->group(function () {
+        Route::get('/workloads', [WorkloadController::class, 'index'])->name('workloads.index');
+    });
+
+    // Akses Laporan & Perangkingan Akhir (Semua Role)
+    Route::middleware('role:admin,viewer,ketua_tim,pegawai')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/cumulative/print', [ReportController::class, 'printCumulative'])->name('reports.cumulative.print');
         Route::get('/reports/cumulative/export-csv', [ReportController::class, 'exportCumulativeCsv'])->name('reports.cumulative.export-csv');
         Route::get('/reports/{period}/print', [ReportController::class, 'print'])->name('reports.print');
         Route::get('/reports/{period}/export-csv', [ReportController::class, 'exportCsv'])->name('reports.export-csv');
-        Route::get('/workloads', [WorkloadController::class, 'index'])->name('workloads.index');
     });
 });

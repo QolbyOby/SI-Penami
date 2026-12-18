@@ -94,9 +94,9 @@ class EvaluationController extends Controller
         $periodNotes = $pivotAuditRows->pluck('notes', 'mitra_id');
         $auditLogs = $pivotAuditRows->map(fn ($row) => [
             'assessed_by_name' => $row->assessed_by_name,
-            'assessed_at' => $row->assessed_at ? Carbon::parse($row->assessed_at)->format('d/m/Y H:i') : null,
+            'assessed_at' => $row->assessed_at ? Carbon::parse($row->assessed_at)->translatedFormat('d M Y H:i') : null,
             'updated_by_name' => $row->updated_by_name,
-            'updated_at_score' => $row->updated_at_score ? Carbon::parse($row->updated_at_score)->format('d/m/Y H:i') : null,
+            'updated_at_score' => $row->updated_at_score ? Carbon::parse($row->updated_at_score)->translatedFormat('d M Y H:i') : null,
         ]);
 
         // Ambil seluruh log riwayat perubahan untuk kegiatan/periode ini (terbaru di atas)
@@ -118,7 +118,7 @@ class EvaluationController extends Controller
                 'is_note' => $l->criterion_id === null,
                 'old_value' => $l->old_value,
                 'new_value' => $l->new_value,
-                'created_at' => $l->created_at?->format('d/m/Y H:i') ?? '-',
+                'created_at' => $l->created_at?->translatedFormat('d M Y H:i') ?? '-',
             ])
             ->values()
             ->all();
@@ -142,7 +142,7 @@ class EvaluationController extends Controller
         $masterMitras = Mitra::query()
             ->where('is_active', true)
             ->orderBy('name')
-            ->get(['id', 'nik', 'name', 'district']);
+            ->get(['id', 'name', 'district']);
 
         $title = 'Penilaian Mitra';
 

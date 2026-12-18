@@ -30,7 +30,7 @@ class EvaluationPeriodController extends Controller
 
         $periods = EvaluationPeriod::query()
             ->with([
-                'assignedMitras:id,nik,name,district',
+                'assignedMitras:id,name,district',
                 'sawResults:id,evaluation_period_id,mitra_id',
             ])
             ->withCount(['evaluations', 'sawResults', 'assignedMitras'])
@@ -43,7 +43,7 @@ class EvaluationPeriodController extends Controller
         $masterMitras = Mitra::query()
             ->where('is_active', true)
             ->orderBy('name')
-            ->get(['id', 'nik', 'name', 'district']);
+            ->get(['id', 'name', 'district']);
 
         $overlapsByPeriod = $this->detectScheduleOverlaps($periods);
 
@@ -245,7 +245,7 @@ class EvaluationPeriodController extends Controller
                     $overlaps[$p1->id][] = [
                         'period_id' => $p2->id,
                         'name' => $p2->survey_name,
-                        'overlap_range' => $overlapStart->format('d/m').' – '.$overlapEnd->format('d/m/Y'),
+                        'overlap_range' => $overlapStart->translatedFormat('d M').' – '.$overlapEnd->translatedFormat('d M Y'),
                         'shared_mitras' => $sharedMitras,
                     ];
                 }

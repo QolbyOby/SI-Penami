@@ -240,7 +240,7 @@ test('workload mapping page displays schedule overlap calendar and matrix access
         $res->assertSee('Kalender Kegiatan &amp; Pemerataan Beban Kerja Mitra', false);
         $res->assertSee('Matriks Mapping Petugas &times; Kegiatan Survei', false);
         $res->assertSee('>2026<', false);
-        $res->assertSee('Irisan dengan');
+        $res->assertSee('Bentrok dengan');
         $res->assertSee('Petugas Overload');
         $res->assertSee('Overload (&gt; 5 Kegiatan)', false);
         $res->assertSee('Petugas Kosong');
@@ -267,7 +267,7 @@ test('workload mapping page displays schedule overlap calendar and matrix access
         'mitra_id' => $mUnassigned->id,
     ]));
     $perMitraCal->assertStatus(200);
-    $perMitraCal->assertSee('Kalender Event &amp; Irisan: Petugas Kosong', false);
+    $perMitraCal->assertSee('Kalender Event &amp; Bentrok: Petugas Kosong', false);
     expect($perMitraCal->viewData('timelinePeriods'))->toBeEmpty();
 });
 
@@ -296,17 +296,25 @@ test('four-role rbac and admin user management enforce exact permissions', funct
     $this->actingAs($viewer)->post(route('mitras.store'), [])->assertForbidden();
     $this->actingAs($viewer)->post(route('evaluations.store-bulk'), ['evaluation_period_id' => $period->id])->assertForbidden();
 
-    // Ketua Tim: boleh pilih peserta & evaluasi/laporan/beban kerja, tidak boleh kelola Master/Users
-    $this->actingAs($ketua)->get(route('periods.index'))->assertOk();
+    // Ketua Tim: boleh pilih peserta, evaluasi, matriks SAW & laporan perangkingan; dilarang kriteria/mitra/periode/beban kerja/Users
+    $this->actingAs($ketua)->get(route('reports.index'))->assertOk();
+    $this->actingAs($ketua)->get(route('criteria.index'))->assertForbidden();
+    $this->actingAs($ketua)->get(route('mitras.index'))->assertForbidden();
+    $this->actingAs($ketua)->get(route('mitras.show', $mitra))->assertForbidden();
+    $this->actingAs($ketua)->get(route('periods.index'))->assertForbidden();
+    $this->actingAs($ketua)->get(route('workloads.index'))->assertForbidden();
     $this->actingAs($ketua)->post(route('periods.assign-mitras', $period), ['mitra_ids' => [$mitra->id]])->assertRedirect();
     $this->actingAs($ketua)->post(route('mitras.store'), [])->assertForbidden();
     $this->actingAs($ketua)->get(route('users.index'))->assertForbidden();
 
-    // Pegawai: hanya penilaian & matriks SAW, dilarang laporan/beban kerja/assign-mitras/master/users
+    // Pegawai: boleh penilaian, matriks SAW, perangkingan akhir & kalender beban kerja; dilarang assign-mitras/master/kriteria/periode/users
     $this->actingAs($pegawai)->get(route('evaluations.index'))->assertOk();
     $this->actingAs($pegawai)->get(route('calculations.index'))->assertOk();
-    $this->actingAs($pegawai)->get(route('reports.index'))->assertForbidden();
-    $this->actingAs($pegawai)->get(route('workloads.index'))->assertForbidden();
+    $this->actingAs($pegawai)->get(route('reports.index'))->assertOk();
+    $this->actingAs($pegawai)->get(route('workloads.index'))->assertOk();
+    $this->actingAs($pegawai)->get(route('criteria.index'))->assertForbidden();
+    $this->actingAs($pegawai)->get(route('mitras.index'))->assertForbidden();
+    $this->actingAs($pegawai)->get(route('periods.index'))->assertForbidden();
     $this->actingAs($pegawai)->post(route('periods.assign-mitras', $period), [])->assertForbidden();
 
     // Admin CRUD Akun User

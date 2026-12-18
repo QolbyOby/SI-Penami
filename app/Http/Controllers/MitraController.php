@@ -99,7 +99,7 @@ class MitraController extends Controller
                     'period_id' => $r->evaluation_period_id,
                     'year' => $p?->year,
                     'survey_name' => $p?->survey_name ?? 'Kegiatan #'.$r->evaluation_period_id,
-                    'date_range' => $p ? ($p->start_date->format('d/m/Y').' – '.$p->end_date->format('d/m/Y')) : '—',
+                    'date_range' => $p ? ($p->start_date->translatedFormat('d M Y').' – '.$p->end_date->translatedFormat('d M Y')) : '—',
                     'rank' => $r->rank,
                     'final_score' => number_format((float) $r->final_score, 3),
                     'status' => $r->status,
@@ -262,7 +262,7 @@ class MitraController extends Controller
         ];
 
         $columns = ['nik', 'id_sobat', 'email', 'name', 'phone', 'district', 'address'];
-        $exampleRow = ['3201010000000001', 'SOBAT-3201-0001', 'ahmad.dahlan@sobat.bps.go.id', 'Ahmad Dahlan', '081234567890', 'Kecamatan Cibinong', 'Jl. Tegar Beriman No. 1'];
+        $exampleRow = ['3329090000000001', 'SOBAT-3329-0001', 'ahmad.dahlan@sobat.bps.go.id', 'Ahmad Dahlan', '081234567890', 'Kecamatan Brebes', 'Jl. Jenderal Sudirman No. 1'];
 
         $handle = fopen('php://temp', 'r+');
         fputcsv($handle, $columns);

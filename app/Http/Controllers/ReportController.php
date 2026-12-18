@@ -540,7 +540,7 @@ class ReportController extends Controller
                 $evals = $evalsByMitraAndPeriod->get($r->mitra_id.'_'.$r->evaluation_period_id, collect());
                 $audit = $auditByMitraAndPeriod->get($r->mitra_id.'_'.$r->evaluation_period_id);
                 $dateRange = ($r->period_start_date && $r->period_end_date)
-                    ? (Carbon::parse($r->period_start_date)->format('d/m/Y').' – '.Carbon::parse($r->period_end_date)->format('d/m/Y'))
+                    ? (Carbon::parse($r->period_start_date)->translatedFormat('d M Y').' – '.Carbon::parse($r->period_end_date)->translatedFormat('d M Y'))
                     : '—';
 
                 return [
@@ -554,9 +554,9 @@ class ReportController extends Controller
                     'recommendation' => $r->recommendation,
                     'notes' => $r->notes,
                     'assessed_by' => $audit?->assessed_by_name,
-                    'assessed_at' => $audit?->assessed_at ? Carbon::parse($audit->assessed_at)->format('d/m/Y H:i') : null,
+                    'assessed_at' => $audit?->assessed_at ? Carbon::parse($audit->assessed_at)->translatedFormat('d M Y H:i') : null,
                     'updated_by' => $audit?->updated_by_name,
-                    'updated_at_score' => $audit?->updated_at_score ? Carbon::parse($audit->updated_at_score)->format('d/m/Y H:i') : null,
+                    'updated_at_score' => $audit?->updated_at_score ? Carbon::parse($audit->updated_at_score)->translatedFormat('d M Y H:i') : null,
                     'period_report_url' => route('reports.index', [
                         'mode' => 'period',
                         'year' => $r->period_year,
