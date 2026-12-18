@@ -11,6 +11,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $docTitle }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.svg') }}?v=2">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +54,7 @@
         <!-- BPS Official Letterhead -->
         <div class="text-center pb-4 border-b-2 border-black">
             <h2 class="text-base font-bold uppercase tracking-wider text-black">BADAN PUSAT STATISTIK</h2>
-            <p class="text-xs text-[#4d4d4d] mt-0.5">SISTEM INFORMASI PENILAIAN KINERJA MITRA STATISTIK (SI-PENAMI)</p>
+            <p class="text-xs text-[#4d4d4d] mt-0.5">MANAJEMEN &amp; PENILAIAN MITRA STATISTIK (MANTRA)</p>
             <p class="text-[11px] text-[#888888] font-mono mt-0.5">Jl. dr. Sutomo No. 6-8, Jakarta 10710 &bull; bps.go.id</p>
         </div>
 
@@ -210,7 +212,7 @@
             </div>
 
             <div class="text-center w-64">
-                <p>{{ date('d F Y') }}</p>
+                <p>{{ now()->translatedFormat('d M Y') }}</p>
                 <p class="font-medium text-[#171717] mt-1">Kepala Badan Pusat Statistik</p>
 
                 <!-- Signature Space -->
