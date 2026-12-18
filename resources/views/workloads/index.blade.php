@@ -50,7 +50,7 @@
             <div class="flex items-baseline justify-between">
                 <span class="text-2xl font-mono font-semibold text-[#171717] dark:text-[#ededed]">{{ $summary['total_periods'] }}</span>
                 <span class="text-xs font-mono {{ $summary['overlap_pairs'] > 0 ? 'text-[#ee0000]' : 'text-[#0070f3]' }}">
-                    {{ $summary['overlap_pairs'] }} irisan jadwal
+                    {{ $summary['overlap_pairs'] }} bentrok jadwal
                 </span>
             </div>
         </div>
@@ -82,56 +82,34 @@
         </div>
     </div>
 
-    <!-- Section 1: Kalender Jadwal & Deteksi Irisan Kegiatan (Gantt Chart Jan-Des) -->
+    <!-- Section 1: Kalender Jadwal & Deteksi Bentrok Kegiatan (Gantt Chart Jan-Des) -->
     <div id="kalender-jadwal" class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden scroll-mt-6">
         <div class="px-5 py-3.5 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
                 <h2 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">
                     @if($selectedMitra)
-                        Kalender Event &amp; Irisan: {{ $selectedMitra->name }} — Tahun {{ $selectedYear }}
+                        Kalender Event &amp; Bentrok: {{ $selectedMitra->name }} — Tahun {{ $selectedYear }}
                     @else
-                        Kalender Jadwal &amp; Deteksi Irisan Kegiatan — Tahun {{ $selectedYear }}
+                        Kalender Jadwal &amp; Deteksi Bentrok Kegiatan — Tahun {{ $selectedYear }}
                     @endif
                 </h2>
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-                <form method="GET" action="{{ route('workloads.index') }}#kalender-jadwal" class="flex flex-wrap items-center gap-2">
-                    <input type="hidden" name="year" value="{{ $selectedYear }}">
-                    @if($selectedDistrict !== '')
-                        <input type="hidden" name="district" value="{{ $selectedDistrict }}">
-                    @endif
-                    @if($loadStatus !== 'all')
-                        <input type="hidden" name="load_status" value="{{ $loadStatus }}">
-                    @endif
-                    @if($search !== '')
-                        <input type="hidden" name="search" value="{{ $search }}">
-                    @endif
-
-                    @php
-                        $calendarMitraOptions = array_merge(
-                            [['value' => '', 'label' => 'Semua Kegiatan', 'count' => $periods->count()]],
-                            $masterMitras->map(fn ($mm) => ['value' => $mm->id, 'label' => $mm->name])->all()
-                        );
-                    @endphp
-                    <x-select name="mitra_id" :value="$selectedMitraId ?? ''" :options="$calendarMitraOptions"
-                        size="sm" :full-width="false" align="right" class="min-w-[200px] max-w-[240px]" />
-                    @if($selectedMitraId !== null)
-                        <a href="{{ route('workloads.index', array_filter(['year' => $selectedYear, 'district' => $selectedDistrict !== '' ? $selectedDistrict : null, 'load_status' => $loadStatus !== 'all' ? $loadStatus : null, 'search' => $search !== '' ? $search : null])) }}#kalender-jadwal"
-                            class="h-8 px-2.5 inline-flex items-center rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] text-xs font-mono text-[#666666] dark:text-[#a1a1a1] hover:text-black dark:hover:text-white transition">
-                            Reset
-                        </a>
-                    @endif
-                </form>
-
-                <div class="hidden sm:block h-4 w-px bg-[#ebebeb] dark:bg-[#262626]"></div>
+                @if($selectedMitraId !== null)
+                    <a href="{{ route('workloads.index', array_filter(['year' => $selectedYear, 'district' => $selectedDistrict !== '' ? $selectedDistrict : null, 'load_status' => $loadStatus !== 'all' ? $loadStatus : null, 'search' => $search !== '' ? $search : null])) }}#kalender-jadwal"
+                        class="h-8 px-2.5 inline-flex items-center rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] text-xs font-mono text-[#666666] dark:text-[#a1a1a1] hover:text-black dark:hover:text-white transition">
+                        Tampilkan Semua Kegiatan
+                    </a>
+                    <div class="hidden sm:block h-4 w-px bg-[#ebebeb] dark:bg-[#262626]"></div>
+                @endif
 
                 <div class="flex items-center gap-3 text-xs font-mono">
                     <span class="inline-flex items-center gap-1.5 text-[#4d4d4d] dark:text-[#a1a1a1]">
                         <span class="w-2.5 h-2.5 rounded-xs bg-[#0070f3]"></span> Normal
                     </span>
                     <span class="inline-flex items-center gap-1.5 text-[#ee0000]">
-                        <span class="w-2.5 h-2.5 rounded-xs bg-[#ee0000]"></span> Beririsan Jadwal
+                        <span class="w-2.5 h-2.5 rounded-xs bg-[#ee0000]"></span> Bentrok Jadwal
                     </span>
                 </div>
             </div>
@@ -182,7 +160,7 @@
                                     </span>
                                     @if($hasOverlap)
                                         <span class="inline-flex items-center gap-1 shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#f7d4d6]/40 dark:bg-[#ee0000]/15 text-[#ee0000] border border-[#ee0000]/30">
-                                            <span>Irisan</span>
+                                            <span>Bentrok</span>
                                             <span class="px-1 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[10px] leading-none">{{ count($bar['overlaps']) }}</span>
                                         </span>
                                     @endif
@@ -211,7 +189,7 @@
                                         style="left: {{ $bar['left_pct'] }}%; width: {{ $bar['width_pct'] }}%;">
                                         <span>{{ $barDateRange }}</span>
 
-                                        <!-- Hover Tooltip Detail Jadwal & Irisan (dirender lewat global floating popover) -->
+                                        <!-- Hover Tooltip Detail Jadwal & Bentrok (dirender lewat global floating popover) -->
                                         <div class="hidden" data-float-tip-content>
                                             <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#ebebeb] dark:border-[#262626]">
                                                 <div class="min-w-0">
@@ -222,7 +200,7 @@
                                                 </div>
                                                 @if($hasOverlap)
                                                     <span class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#f7d4d6]/40 dark:bg-[#ee0000]/20 text-[#ee0000] border border-[#ee0000]/30">
-                                                        {{ count($bar['overlaps']) }} Irisan
+                                                        {{ count($bar['overlaps']) }} Bentrok
                                                     </span>
                                                 @endif
                                             </div>
@@ -235,11 +213,11 @@
                                             @if($hasOverlap)
                                                 <div class="mt-2.5 pt-2 border-t border-[#ebebeb] dark:border-[#262626] space-y-1.5">
                                                     <span class="text-[11px] font-mono uppercase tracking-wider text-[#ee0000] font-semibold block">
-                                                        Jadwal Beririsan &amp; Petugas Bentrok
+                                                        Jadwal &amp; Petugas Bentrok
                                                     </span>
                                                     @foreach($bar['overlaps'] as $ov)
                                                         <div class="text-[11px] font-mono text-[#ee0000] leading-relaxed bg-[#f7d4d6]/25 dark:bg-[#ee0000]/10 rounded px-2 py-1 border border-[#ee0000]/20">
-                                                            <p>&bull; Irisan dengan <strong>{{ $ov['name'] }}</strong> ({{ $ov['overlap_range'] }})</p>
+                                                            <p>&bull; Bentrok dengan <strong>{{ $ov['name'] }}</strong> ({{ $ov['overlap_range'] }})</p>
                                                             @if(!empty($ov['shared_mitras']))
                                                                 <p class="text-[#4d4d4d] dark:text-[#d4d4d4] mt-0.5">
                                                                     {{ count($ov['shared_mitras']) }} petugas bentrok: {{ implode(', ', array_slice($ov['shared_mitras'], 0, 5)) }}{{ count($ov['shared_mitras']) > 5 ? ', +'.(count($ov['shared_mitras']) - 5).' lainnya' : '' }}
@@ -252,7 +230,7 @@
                                                 </div>
                                             @else
                                                 <p class="mt-2.5 pt-2 border-t border-[#ebebeb] dark:border-[#262626] text-[11px] font-mono text-[#0070f3]">
-                                                    Tidak ada irisan jadwal dengan kegiatan lain.
+                                                    Tidak ada bentrok jadwal dengan kegiatan lain.
                                                 </p>
                                             @endif
                                         </div>
@@ -281,7 +259,7 @@
                     <span class="px-1.5 py-0.5 rounded bg-[#d3e5ff]/40 dark:bg-[#0070f3]/20 border border-[#0070f3]/15">&#10003;</span> Terlibat Normal
                 </span>
                 <span class="inline-flex items-center gap-1 text-[#ee0000]">
-                    <span class="px-1.5 py-0.5 rounded bg-[#f7d4d6]/40 dark:bg-[#ee0000]/20 border border-[#ee0000]/15">!</span> Bentrok Irisan
+                    <span class="px-1.5 py-0.5 rounded bg-[#f7d4d6]/40 dark:bg-[#ee0000]/20 border border-[#ee0000]/15">!</span> Bentrok Jadwal
                 </span>
                 <span class="inline-flex items-center gap-1 text-[#888888] dark:text-[#707070]">
                     <span>&mdash;</span> Tidak Terlibat
@@ -309,7 +287,7 @@
                     ['value' => 'optimal', 'label' => 'Optimal (3–5 Kegiatan)'],
                     ['value' => 'light', 'label' => 'Ringan (1–2 Kegiatan)'],
                     ['value' => 'unassigned', 'label' => 'Belum Dilibatkan (0 / N/A)', 'count' => $summary['unassigned_count']],
-                    ['value' => 'conflict', 'label' => 'Bentrok Jadwal Irisan', 'count' => $summary['conflict_mitra_count']],
+                    ['value' => 'conflict', 'label' => 'Bentrok Jadwal', 'count' => $summary['conflict_mitra_count']],
                 ];
             @endphp
 
@@ -326,7 +304,7 @@
             <div class="lg:col-span-4">
                 <label class="block text-xs font-mono text-[#888888] dark:text-[#707070] mb-1">Cari Nama</label>
                 <input type="text" name="search" value="{{ $search }}" placeholder="Ketik nama atau NIK..."
-                    class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+                    class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
             </div>
 
             <div class="lg:col-span-2 flex items-center gap-2">
@@ -350,10 +328,10 @@
                         <th class="py-3 px-3 w-10 text-center">#</th>
                         <th class="left-0 !z-30 py-3 px-4 min-w-[220px] border-r border-[#ebebeb] dark:border-[#262626] shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.5)]">Mitra Statistik (Master)</th>
                         @foreach($periods as $idx => $p)
-                            <th class="py-3 px-2 text-center uppercase min-w-[78px]" title="{{ ($p->survey_name).' ('.$p->start_date->format('d/m/Y').' - '.$p->end_date->format('d/m/Y').')' }}">
+                            <th class="py-3 px-2 text-center uppercase min-w-[78px]" title="{{ ($p->survey_name).' ('.$p->start_date->translatedFormat('d M Y').' – '.$p->end_date->translatedFormat('d M Y').')' }}">
                                 <div class="text-[#171717] dark:text-[#ededed]">K{{ $idx + 1 }}</div>
                                 <div class="text-[10px] font-normal text-[#888888] dark:text-[#707070] truncate max-w-[74px] mx-auto">
-                                    {{ $p->start_date->format('M') }}
+                                    {{ $p->start_date->translatedFormat('M') }}
                                 </div>
                             </th>
                         @endforeach
@@ -373,9 +351,15 @@
                             </td>
                             <td class="sticky left-0 z-10 py-3 px-4 bg-white dark:bg-[#0a0a0a] group-hover:bg-[#fafafa] dark:group-hover:bg-[#141414] border-r border-[#ebebeb] dark:border-[#262626] shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.5)] transition-colors">
                                 <div class="flex items-center justify-between gap-2">
-                                    <a href="{{ route('mitras.show', $row->mitra_id) }}" class="font-medium text-[#171717] dark:text-[#ededed] hover:text-[#0070f3] block">
-                                        {{ $row->mitra->name }}
-                                    </a>
+                                    @if(Auth::user()->isAdmin() || Auth::user()->isViewer())
+                                        <a href="{{ route('mitras.show', $row->mitra_id) }}" class="font-medium text-[#171717] dark:text-[#ededed] hover:text-[#0070f3] block">
+                                            {{ $row->mitra->name }}
+                                        </a>
+                                    @else
+                                        <span class="font-medium text-[#171717] dark:text-[#ededed] block">
+                                            {{ $row->mitra->name }}
+                                        </span>
+                                    @endif
                                     <a href="{{ route('workloads.index', ['year' => $selectedYear, 'mitra_id' => $row->mitra_id]) }}"
                                         class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border border-[#ebebeb] dark:border-[#262626] hover:border-[#0070f3] text-[#0070f3]"
                                         title="Fokuskan kalender ke kegiatan mitra ini">
@@ -397,7 +381,7 @@
                                         @if($cell['is_conflict'])
                                             <x-badge variant="red" size="xs" icon="alert"
                                                 :label="$cellLabel"
-                                                title="Terlibat di jadwal yang beririsan ({{ $p->survey_name }})" />
+                                                title="Terlibat di jadwal yang bentrok ({{ $p->survey_name }})" />
                                         @else
                                             <x-badge variant="blue" size="xs" icon="check"
                                                 :label="$cellLabel"
@@ -548,7 +532,7 @@ function openHistoryModal(mitraId) {
             }).join('');
 
             const conflictBadge = item.is_conflict
-                ? '<span class="text-[11px] font-mono px-2 py-0.5 rounded border border-[#ee0000]/40 bg-[#f7d4d6]/30 text-[#ee0000]">Jadwal Beririsan</span>'
+                ? '<span class="text-[11px] font-mono px-2 py-0.5 rounded border border-[#ee0000]/40 bg-[#f7d4d6]/30 text-[#ee0000]">Jadwal Bentrok</span>'
                 : '';
 
             const noteHtml = item.notes
@@ -556,7 +540,7 @@ function openHistoryModal(mitraId) {
                 : '';
 
             const evalLink = canEvalUser
-                ? `<a href="${escapeHtml(item.eval_url)}" class="text-[#0070f3] hover:underline font-mono">Buka Form Penilaian &rarr;</a>`
+                ? `<a href="${escapeHtml(item.eval_url)}" class="text-[#0070f3] hover:underline font-mono">Buka Form Penilaian</a>`
                 : '<span></span>';
 
             const rankText = item.rank ? `Peringkat #${escapeHtml(item.rank)}` : 'Belum Diranking';
@@ -565,9 +549,9 @@ function openHistoryModal(mitraId) {
                 <div class="p-4 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414]">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
-                            <a href="${escapeHtml(item.matrix_url)}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0070f3] hover:underline">
+                            <a href="${escapeHtml(item.matrix_url)}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#171717] dark:text-[#ededed] hover:underline">
                                 <span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">${escapeHtml(item.year)}</span>
-                                <span>${escapeHtml(item.survey_name)} &rarr;</span>
+                                <span>${escapeHtml(item.survey_name)}</span>
                             </a>
                             <span class="text-xs font-mono text-[#888888] dark:text-[#707070] block mt-0.5">
                                 ${escapeHtml(item.date_range)}

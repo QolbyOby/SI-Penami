@@ -50,7 +50,7 @@
         </div>
         <a href="{{ route('workloads.index', ['year' => $timelineYear]) }}"
             class="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] hover:border-black dark:hover:border-white text-xs font-mono font-medium text-[#171717] dark:text-[#ededed] transition shrink-0">
-            <span>Buka Kalender &amp; Mapping Beban Kerja &rarr;</span>
+            <span>Buka Kalender &amp; Mapping Beban Kerja</span>
         </a>
     </div>
 
@@ -94,7 +94,7 @@
                             <span class="font-medium text-base text-[#171717] dark:text-[#ededed] block">{{ $period->survey_name }}</span>
                         </td>
                         <td class="py-3.5 px-4 font-mono text-[#888888] dark:text-[#707070] text-xs whitespace-nowrap">
-                            {{ $period->start_date->format('d/m/Y') }} &ndash; {{ $period->end_date->format('d/m/Y') }}
+                            {{ $period->start_date->translatedFormat('d M Y') }} &ndash; {{ $period->end_date->translatedFormat('d M Y') }}
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             @php
@@ -189,104 +189,169 @@
     </div>
 </div>
 
-<!-- Create Period Drawer (Slide-over Kanan) -->
-<x-drawer id="create-period-modal" title="Buat Periode & Kegiatan Survei Baru"
-    subtitle="Tambahkan jadwal kegiatan survei beserta peserta mitranya.">
-    <form action="{{ route('periods.store') }}" method="POST" class="flex-1 flex flex-col min-h-0">
-        @csrf
-        <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div>
-                    <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tahun <span class="text-[#ee0000]">*</span></label>
-                    <input type="number" id="create-period-year" name="year" value="{{ date('Y') }}" min="2020" max="2100" required
-                        oninput="syncPeriodDateBounds('create-period-year', 'create-period-start', 'create-period-end', true)"
-                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+@php
+    $currentYearNow = (int) date('Y');
+    $minPeriodYear = min(2020, (int) ($years->min() ?? $currentYearNow));
+    $maxPeriodYear = max($currentYearNow + 5, (int) ($years->max() ?? $currentYearNow));
+    $periodYearChoices = range($maxPeriodYear, $minPeriodYear);
+@endphp
+
+<!-- Create Period Drawer (Slide-over Kanan 2 Kotak: Kiri Fit-Content, Kanan Full-Height) -->
+<div id="create-period-modal" data-drawer data-open="false" class="fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
+    <div data-drawer-backdrop onclick="closeDrawer('create-period-modal')" class="fixed inset-0 bg-black/80"></div>
+    <div data-drawer-panel
+        class="fixed inset-y-0 right-0 w-full max-w-4xl p-3 sm:p-4 pointer-events-none">
+        <form action="{{ route('periods.store') }}" method="POST"
+            class="h-full flex flex-col lg:grid lg:grid-cols-12 gap-3.5 overflow-y-auto lg:overflow-hidden">
+            @csrf
+
+            <!-- Kotak Kiri: Informasi Periode / Kegiatan (Height Sesuai Konten) -->
+            <div
+                class="pointer-events-auto lg:col-span-6 lg:self-start rounded-xl bg-white dark:bg-[#0a0a0a] border border-[#ebebeb] dark:border-[#262626] shadow-2xl overflow-hidden flex flex-col shrink-0">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-[#ebebeb] dark:border-[#262626]">
+                    <div class="min-w-0">
+                        <h3 class="text-base font-semibold text-[#171717] dark:text-[#ededed] truncate">
+                            Buat Periode &amp; Kegiatan Baru
+                        </h3>
+                        <p class="text-xs text-[#888888] dark:text-[#707070] mt-0.5 truncate">
+                            Atur tahun, nama kegiatan, rentang tanggal, dan status.
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeDrawer('create-period-modal')"
+                        class="lg:hidden p-1.5 rounded-md text-[#888888] dark:text-[#707070] hover:text-black dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-[#141414] transition shrink-0"
+                        aria-label="Tutup">✕</button>
                 </div>
-                <div class="sm:col-span-2">
-                    <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Nama Kegiatan Survei BPS <span class="text-[#ee0000]">*</span></label>
-                    <input type="text" name="survey_name" required placeholder="Contoh: Survei Sosial Ekonomi Nasional (Susenas) Maret 2026"
-                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white">
+
+                <div class="px-5 py-4 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="create-period-year" class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tahun <span class="text-[#ee0000]">*</span></label>
+                            <select id="create-period-year" name="year" required
+                                onchange="syncPeriodDateBounds('create-period-year', 'create-period-start', 'create-period-end', true)"
+                                class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
+                                @foreach($periodYearChoices as $yrOpt)
+                                    <option value="{{ $yrOpt }}" {{ $yrOpt === $currentYearNow ? 'selected' : '' }}>{{ $yrOpt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Nama Kegiatan Survei BPS <span class="text-[#ee0000]">*</span></label>
+                            <input type="text" name="survey_name" required placeholder="Contoh: Susenas Maret 2026"
+                                class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="create-period-start" class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tanggal Mulai <span class="text-[#ee0000]">*</span></label>
+                            <input type="date" id="create-period-start" name="start_date"
+                                min="{{ $currentYearNow }}-01-01" max="{{ $currentYearNow }}-12-31" required
+                                onchange="syncPeriodDateBounds('create-period-year', 'create-period-start', 'create-period-end', false)"
+                                class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
+                        </div>
+                        <div>
+                            <label for="create-period-end" class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tanggal Selesai <span class="text-[#ee0000]">*</span></label>
+                            <input type="date" id="create-period-end" name="end_date"
+                                min="{{ $currentYearNow }}-01-01" max="{{ $currentYearNow }}-12-31" required
+                                class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Status</label>
+                        <select name="status" class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
+                            <option value="open">Aktif (Dibuka untuk penilaian)</option>
+                            <option value="draft">Draf</option>
+                            <option value="closed">Ditutup (Arsip)</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3.5">
-                <div>
-                    <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tanggal Mulai <span class="text-[#ee0000]">*</span></label>
-                    <input type="date" id="create-period-start" name="start_date" value="{{ date('Y-m-01') }}"
-                        min="{{ date('Y') }}-01-01" max="{{ date('Y') }}-12-31" required
-                        onchange="syncPeriodDateBounds('create-period-year', 'create-period-start', 'create-period-end', false)"
-                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+            <!-- Kotak Kanan: Pilih Peserta dari Master Mitra (Full Height) -->
+            <div
+                class="pointer-events-auto lg:col-span-6 flex-1 lg:flex-none lg:h-full min-h-[280px] lg:min-h-0 rounded-xl bg-white dark:bg-[#0a0a0a] border border-[#ebebeb] dark:border-[#262626] shadow-2xl overflow-hidden flex flex-col">
+                <div class="shrink-0 flex items-center justify-between gap-2 px-5 py-4 border-b border-[#ebebeb] dark:border-[#262626]">
+                    <div class="min-w-0">
+                        <h3 class="text-base font-semibold text-[#171717] dark:text-[#ededed] truncate">
+                            Pilih Peserta Mitra
+                        </h3>
+                        <p class="text-xs text-[#888888] dark:text-[#707070] mt-0.5 truncate">
+                            Centang mitra yang dilibatkan pada kegiatan ini.
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeDrawer('create-period-modal')"
+                        class="hidden lg:inline-flex p-1.5 rounded-md text-[#888888] dark:text-[#707070] hover:text-black dark:hover:text-white hover:bg-[#f5f5f5] dark:hover:bg-[#141414] transition shrink-0"
+                        aria-label="Tutup">✕</button>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tanggal Selesai <span class="text-[#ee0000]">*</span></label>
-                    <input type="date" id="create-period-end" name="end_date" value="{{ date('Y-m-t') }}"
-                        min="{{ date('Y-m-01') }}" max="{{ date('Y') }}-12-31" required
-                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
-                </div>
-            </div>
 
-            <div>
-                <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Status</label>
-                <select name="status" class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
-                    <option value="open">Aktif (Dibuka untuk penilaian)</option>
-                    <option value="draft">Draf</option>
-                    <option value="closed">Ditutup (Arsip)</option>
-                </select>
-            </div>
-
-            <!-- Pilih Peserta dari Master Mitra -->
-            <div class="pt-3 border-t border-[#ebebeb] dark:border-[#262626]">
-                <div class="flex items-center justify-between mb-1.5">
-                    <label class="text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1]">
-                        Pilih Peserta dari Master Mitra (Opsional)
-                    </label>
-                    <span class="text-[11px] font-mono text-[#888888] dark:text-[#707070]">Kosongkan = Semua Aktif</span>
-                </div>
-                <input type="text" placeholder="Cari mitra di Master Data..." oninput="filterMitraCheckboxes(this, 'create-mitra-list')"
-                    class="w-full h-9 px-3 mb-2 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
-                <div id="create-mitra-list" class="max-h-60 overflow-y-auto divide-y divide-[#ebebeb] dark:divide-[#262626] border border-[#ebebeb] dark:border-[#262626] rounded-md bg-[#fafafa] dark:bg-[#141414]">
-                    @foreach($masterMitras as $mm)
-                        <label data-search="{{ strtolower($mm->name.' '.$mm->nik.' '.$mm->district) }}"
-                            class="flex items-center gap-2.5 px-3 py-2 text-xs cursor-pointer hover:bg-white dark:hover:bg-[#1c1c1c]">
-                            <input type="checkbox" name="mitra_ids[]" value="{{ $mm->id }}"
-                                class="w-4 h-4 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white bg-white dark:bg-[#141414]">
-                            <span class="font-medium text-[#171717] dark:text-[#ededed] flex-1 truncate">{{ $mm->name }}</span>
-                            <span class="font-mono text-[#888888] dark:text-[#707070]">{{ $mm->district }}</span>
+                <div class="flex-1 flex flex-col min-h-0 px-5 py-4 space-y-2.5">
+                    <div class="shrink-0 flex items-center justify-between gap-2">
+                        <span class="text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1]">Daftar Mitra Aktif</span>
+                        <label for="create-mitra-select-all"
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white cursor-pointer select-none">
+                            <input type="checkbox" id="create-mitra-select-all"
+                                onchange="toggleCreateSelectAll(this.checked)"
+                                class="w-3.5 h-3.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white bg-white dark:bg-[#141414]">
+                            <span>Pilih Semua</span>
                         </label>
-                    @endforeach
+                    </div>
+
+                    <input type="text" placeholder="Cari nama atau kecamatan di Master..." oninput="filterMitraCheckboxes(this, 'create-mitra-list')"
+                        class="shrink-0 w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
+
+                    <div id="create-mitra-list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-[#ebebeb] dark:divide-[#262626] border border-[#ebebeb] dark:border-[#262626] rounded-md bg-[#fafafa] dark:bg-[#141414]">
+                        @foreach($masterMitras as $mm)
+                            <label data-search="{{ strtolower($mm->name.' '.$mm->district) }}"
+                                class="flex items-center gap-2.5 px-3 py-2 text-xs cursor-pointer hover:bg-white dark:hover:bg-[#1c1c1c]">
+                                <input type="checkbox" name="mitra_ids[]" value="{{ $mm->id }}"
+                                    onchange="syncCreateSelectAllState()"
+                                    class="w-4 h-4 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white bg-white dark:bg-[#141414]">
+                                <span class="font-medium text-[#171717] dark:text-[#ededed] flex-1 truncate">{{ $mm->name }}</span>
+                                <span class="font-mono text-[#888888] dark:text-[#707070]">{{ $mm->district }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="shrink-0 px-5 py-3.5 flex items-center justify-between gap-2.5 border-t border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a]">
+                    <span id="create-mitra-counter" class="text-xs font-mono text-[#888888] dark:text-[#707070]">0 mitra dipilih</span>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="closeDrawer('create-period-modal')"
+                            class="h-9 px-4 rounded-md border border-[#ebebeb] dark:border-[#262626] text-[#666666] dark:text-[#a1a1a1] text-sm font-medium hover:bg-white dark:hover:bg-[#141414] transition">
+                            Batal
+                        </button>
+                        <button type="submit" class="h-9 px-4.5 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
+                            Simpan Periode
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
-
-        <div class="shrink-0 px-6 py-4 flex items-center justify-end gap-2.5 border-t border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a]">
-            <button type="button" onclick="closeDrawer('create-period-modal')"
-                class="h-9 px-4 rounded-md border border-[#ebebeb] dark:border-[#262626] text-[#666666] dark:text-[#a1a1a1] text-sm font-medium hover:bg-white dark:hover:bg-[#141414] transition">
-                Batal
-            </button>
-            <button type="submit" class="h-9 px-4.5 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
-                Simpan Periode
-            </button>
-        </div>
-    </form>
-</x-drawer>
+        </form>
+    </div>
+</div>
 
 <!-- Edit Period Drawer (Slide-over Kanan) -->
 <x-drawer id="edit-period-modal" title="Ubah Periode & Status Kegiatan" max-width="max-w-md">
     <form id="edit-period-form" method="POST" class="flex-1 flex flex-col min-h-0">
         @csrf
         @method('PUT')
-        <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="flex-1 flex flex-col min-h-0 overflow-y-auto px-6 py-5 space-y-4">
+            <div class="shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                    <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tahun <span class="text-[#ee0000]">*</span></label>
-                    <input type="number" name="year" id="edit-period-year" min="2020" max="2100" required
-                        oninput="syncPeriodDateBounds('edit-period-year', 'edit-period-start', 'edit-period-end', true)"
-                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+                    <label for="edit-period-year" class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tahun <span class="text-[#ee0000]">*</span></label>
+                    <select name="year" id="edit-period-year" required
+                        onchange="syncPeriodDateBounds('edit-period-year', 'edit-period-start', 'edit-period-end', true)"
+                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
+                        @foreach($periodYearChoices as $yrOpt)
+                            <option value="{{ $yrOpt }}">{{ $yrOpt }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Nama Kegiatan Survei <span class="text-[#ee0000]">*</span></label>
                     <input type="text" name="survey_name" id="edit-period-survey" required
-                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
                 </div>
             </div>
 
@@ -295,18 +360,18 @@
                     <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tanggal Mulai <span class="text-[#ee0000]">*</span></label>
                     <input type="date" name="start_date" id="edit-period-start" required
                         onchange="syncPeriodDateBounds('edit-period-year', 'edit-period-start', 'edit-period-end', false)"
-                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676] disabled:opacity-50 disabled:cursor-not-allowed">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Tanggal Selesai <span class="text-[#ee0000]">*</span></label>
                     <input type="date" name="end_date" id="edit-period-end" required
-                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+                        class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676] disabled:opacity-50 disabled:cursor-not-allowed">
                 </div>
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1] mb-1.5">Status</label>
-                <select name="status" id="edit-period-status" class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+                <select name="status" id="edit-period-status" class="w-full h-10 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
                     <option value="open">Aktif (Dibuka untuk penilaian)</option>
                     <option value="draft">Draf</option>
                     <option value="closed">Ditutup (Arsip)</option>
@@ -331,34 +396,31 @@
     <form id="assign-mitras-form" method="POST" class="flex-1 flex flex-col min-h-0">
         @csrf
         <div class="flex-1 flex flex-col min-h-0 px-6 py-5 space-y-3">
-            <div class="flex items-center gap-2 shrink-0">
-                <input type="text" id="assign-mitra-search" placeholder="Cari nama, NIK, atau kecamatan di Master..."
-                    oninput="filterMitraCheckboxes(this, 'assign-mitra-list')"
-                    class="flex-1 h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
-                <button type="button" onclick="toggleAllMitras('assign-mitra-list', true)"
-                    class="h-9 px-2.5 rounded border border-[#ebebeb] dark:border-[#262626] text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#fafafa] dark:hover:bg-[#141414]">
-                    Pilih Semua
-                </button>
-                <button type="button" onclick="toggleAllMitras('assign-mitra-list', false)"
-                    class="h-9 px-2.5 rounded border border-[#ebebeb] dark:border-[#262626] text-xs font-mono text-[#888888] dark:text-[#707070] hover:bg-[#fafafa] dark:hover:bg-[#141414]">
-                    Reset
-                </button>
+            <div class="shrink-0 flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1]">Daftar Mitra Aktif</span>
+                <label for="assign-mitra-select-all"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white cursor-pointer select-none">
+                    <input type="checkbox" id="assign-mitra-select-all"
+                        onchange="toggleAllMitras('assign-mitra-list', this.checked)"
+                        class="w-3.5 h-3.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white bg-white dark:bg-[#141414]">
+                    <span>Pilih Semua</span>
+                </label>
             </div>
 
-            <p class="text-xs text-[#888888] dark:text-[#707070] shrink-0">
-                Hanya mitra yang terdaftar di Master Database yang dapat dipilih (tidak boleh input nama manual). Jika dikosongkan semua, sistem menampilkan seluruh mitra aktif.
-            </p>
+            <input type="text" id="assign-mitra-search" placeholder="Cari nama atau kecamatan di Master..."
+                oninput="filterMitraCheckboxes(this, 'assign-mitra-list')"
+                class="shrink-0 w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
 
             <div id="assign-mitra-list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-[#ebebeb] dark:divide-[#262626] border border-[#ebebeb] dark:border-[#262626] rounded-md bg-[#fafafa] dark:bg-[#141414]">
                 @foreach($masterMitras as $mm)
-                    <label data-search="{{ strtolower($mm->name.' '.$mm->nik.' '.$mm->district) }}"
+                    <label data-search="{{ strtolower($mm->name.' '.$mm->district) }}"
                         class="flex items-center gap-3 px-3.5 py-2.5 text-sm cursor-pointer hover:bg-white dark:hover:bg-[#1c1c1c]">
                         <input type="checkbox" name="mitra_ids[]" value="{{ $mm->id }}"
                             onchange="updateSelectedMitraCounter()"
                             class="w-4 h-4 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white bg-white dark:bg-[#141414]">
                         <div class="min-w-0 flex-1">
                             <span class="font-medium text-[#171717] dark:text-[#ededed] block truncate">{{ $mm->name }}</span>
-                            <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">{{ $mm->nik }} &bull; {{ $mm->district }}</span>
+                            <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">{{ $mm->district }}</span>
                         </div>
                     </label>
                 @endforeach
@@ -391,15 +453,15 @@
             </span>
             <span id="pm-scored-badge" class="text-[#888888] dark:text-[#707070]">0 dinilai</span>
         </div>
-        <input type="text" id="pm-search" oninput="filterPeriodMitrasList()" placeholder="Cari nama, NIK, atau kecamatan..."
-            class="w-full sm:w-64 h-8.5 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white">
+        <input type="text" id="pm-search" oninput="filterPeriodMitrasList()" placeholder="Cari nama atau kecamatan..."
+            class="w-full sm:w-64 h-8.5 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676]">
     </div>
 
     <div id="pm-list"
         class="max-h-[55vh] overflow-y-auto divide-y divide-[#ebebeb] dark:divide-[#262626] border border-[#ebebeb] dark:border-[#262626] rounded-md bg-white dark:bg-[#0a0a0a]">
     </div>
 
-    <div class="pt-3 flex items-center justify-between gap-2.5 border-t border-[#ebebeb] dark:border-[#262626]">
+    <div class="pt-1 flex items-center justify-between gap-2.5  dark:border-[#262626]">
         @if(Auth::user()->canManageParticipants())
             <button type="button" id="pm-manage-btn" onclick="openAssignFromPeriodMitrasModal()"
                 class="h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
@@ -421,7 +483,6 @@
     $masterMitrasPayload = $masterMitras->map(fn ($m) => [
         'id' => $m->id,
         'name' => $m->name,
-        'nik' => $m->nik,
         'district' => $m->district,
         'url' => route('mitras.show', $m),
     ])->values()->all();
@@ -431,7 +492,7 @@
             'id' => $p->id,
             'year' => $p->year,
             'survey_name' => $p->survey_name,
-            'date_range' => $p->start_date->format('d/m/Y').' – '.$p->end_date->format('d/m/Y'),
+            'date_range' => $p->start_date->translatedFormat('d M Y').' – '.$p->end_date->translatedFormat('d M Y'),
             'is_restricted' => $p->assigned_mitras_count > 0,
             'assigned_ids' => $p->assignedMitras->pluck('id')->values()->all(),
             'scored_ids' => $p->sawResults->pluck('mitra_id')->values()->all(),
@@ -439,7 +500,6 @@
                 ? $p->assignedMitras->sortBy('name')->map(fn ($m) => [
                     'id' => $m->id,
                     'name' => $m->name,
-                    'nik' => $m->nik,
                     'district' => $m->district,
                     'url' => route('mitras.show', $m),
                 ])->values()->all()
@@ -490,19 +550,19 @@ function openPeriodMitrasModal(periodId) {
             const statusHtml = isScored
                 ? '<span class="shrink-0 text-[11px] font-mono px-2 py-0.5 rounded border border-[#0070f3]/30 bg-[#d3e5ff]/30 dark:bg-[#0070f3]/15 text-[#0070f3]">Dinilai</span>'
                 : '<span class="shrink-0 text-[11px] font-mono px-2 py-0.5 rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] text-[#888888] dark:text-[#707070]">Belum</span>';
-            const searchKey = `${m.name || ''} ${m.nik || ''} ${m.district || ''}`.toLowerCase();
+            const searchKey = `${m.name || ''} ${m.district || ''}`.toLowerCase();
 
             return `
                 <div data-pm-row data-search="${escPeriodHtml(searchKey)}"
                     class="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#fafafa] dark:hover:bg-[#141414] transition">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-6 text-right font-mono text-xs text-[#888888] dark:text-[#707070] shrink-0">${idx + 1}</span>
+                        <span class="w-6 text-center font-mono text-xs text-[#888888] dark:text-[#707070] shrink-0">${idx + 1}</span>
                         <div class="min-w-0">
                             <a href="${escPeriodHtml(m.url)}" class="text-sm font-medium text-[#171717] dark:text-[#ededed] hover:text-[#0070f3] block truncate">
                                 ${escPeriodHtml(m.name)}
                             </a>
                             <span class="text-xs font-mono text-[#888888] dark:text-[#707070] block truncate">
-                                ${escPeriodHtml(m.nik)} &bull; ${escPeriodHtml(m.district)}
+                                ${escPeriodHtml(m.district)}
                             </span>
                         </div>
                     </div>
@@ -530,14 +590,31 @@ function openAssignFromPeriodMitrasModal() {
     openAssignMitrasModal(data.id, data.survey_name, data.assigned_ids || []);
 }
 
-function syncPeriodDateBounds(yearId, startId, endId, adjustValues = false) {
+function syncPeriodDateBounds(yearId, startId, endId, adjustValues = false, hintId = null) {
     const yearInput = document.getElementById(yearId);
     const startInput = document.getElementById(startId);
     const endInput = document.getElementById(endId);
+    const hintEl = hintId ? document.getElementById(hintId) : null;
     if (!yearInput || !startInput || !endInput) return;
 
     const year = parseInt(yearInput.value, 10);
-    if (!Number.isInteger(year) || year < 2020 || year > 2100) return;
+    if (!Number.isInteger(year) || year < 2020 || year > 2100) {
+        startInput.value = '';
+        endInput.value = '';
+        startInput.removeAttribute('min');
+        startInput.removeAttribute('max');
+        endInput.removeAttribute('min');
+        endInput.removeAttribute('max');
+        startInput.disabled = true;
+        endInput.disabled = true;
+        if (hintEl) {
+            hintEl.textContent = 'Pilih tahun terlebih dahulu untuk memilih tanggal mulai & selesai.';
+        }
+        return;
+    }
+
+    startInput.disabled = false;
+    endInput.disabled = false;
 
     const minDate = `${year}-01-01`;
     const maxDate = `${year}-12-31`;
@@ -569,11 +646,23 @@ function syncPeriodDateBounds(yearId, startId, endId, adjustValues = false) {
     if (endInput.value && startInput.value && endInput.value < startInput.value) {
         endInput.value = startInput.value;
     }
+
+    if (hintEl) {
+        hintEl.textContent = `Tanggal dikunci pada tahun ${year} (01/01/${year} – 31/12/${year}).`;
+    }
 }
 
 function openEditPeriodModal(data) {
     document.getElementById('edit-period-form').action = periodsUpdateUrlTemplate.replace('__ID__', data.id);
-    document.getElementById('edit-period-year').value = data.year;
+    const editYearSelect = document.getElementById('edit-period-year');
+    const yearStr = String(data.year);
+    if (!Array.from(editYearSelect.options).some(opt => opt.value === yearStr)) {
+        const opt = document.createElement('option');
+        opt.value = yearStr;
+        opt.textContent = yearStr;
+        editYearSelect.appendChild(opt);
+    }
+    editYearSelect.value = yearStr;
     document.getElementById('edit-period-survey').value = data.survey_name ?? '';
     document.getElementById('edit-period-start').value = data.start_date;
     document.getElementById('edit-period-end').value = data.end_date;
@@ -582,7 +671,10 @@ function openEditPeriodModal(data) {
     openDrawer('edit-period-modal');
 }
 
+let assignPreSelectAllSet = null;
+
 function openAssignMitrasModal(periodId, title, assignedIds) {
+    assignPreSelectAllSet = null;
     document.getElementById('assign-mitras-form').action = periodsAssignUrlTemplate.replace('__ID__', periodId);
     document.getElementById('assign-mitras-subtitle').textContent = title;
     document.getElementById('assign-mitra-search').value = '';
@@ -603,27 +695,83 @@ function filterMitraCheckboxes(input, listId) {
         const text = label.getAttribute('data-search') || '';
         label.classList.toggle('hidden', q !== '' && !text.includes(q));
     });
+    if (listId === 'create-mitra-list') {
+        syncCreateSelectAllState();
+    } else if (listId === 'assign-mitra-list') {
+        updateSelectedMitraCounter();
+    }
+}
+
+function toggleCreateSelectAll(checked) {
+    const checkboxes = document.querySelectorAll('#create-mitra-list label:not(.hidden) input[type="checkbox"]');
+    checkboxes.forEach(cb => {
+        cb.checked = checked;
+    });
+    syncCreateSelectAllState();
+}
+
+function syncCreateSelectAllState() {
+    const selectAll = document.getElementById('create-mitra-select-all');
+    const counter = document.getElementById('create-mitra-counter');
+    const visible = Array.from(document.querySelectorAll('#create-mitra-list label:not(.hidden) input[type="checkbox"]'));
+    const allChecked = document.querySelectorAll('#create-mitra-list input[type="checkbox"]:checked').length;
+
+    if (selectAll) {
+        const visibleChecked = visible.filter(cb => cb.checked).length;
+        selectAll.checked = visible.length > 0 && visibleChecked === visible.length;
+        selectAll.indeterminate = visibleChecked > 0 && visibleChecked < visible.length;
+    }
+
+    if (counter) {
+        counter.textContent = allChecked > 0 ? `${allChecked} mitra dipilih` : '0 mitra dipilih';
+        counter.className = allChecked > 0
+            ? 'text-xs font-mono text-[#0070f3]'
+            : 'text-xs font-mono text-[#888888] dark:text-[#707070]';
+    }
 }
 
 function toggleAllMitras(listId, checked) {
     const list = document.getElementById(listId);
     const checkboxes = Array.from(list.querySelectorAll('label:not(.hidden) input[type="checkbox"]'));
-    if (!checked) {
-        const checkedCount = checkboxes.filter(cb => cb.checked).length;
-        if (checkedCount === 0) return;
-        if (!confirm(`Hapus semua ${checkedCount} pilihan mitra yang tercentang?`)) return;
+    if (checked) {
+        assignPreSelectAllSet = new Set(
+            checkboxes.filter(cb => cb.checked).map(cb => Number(cb.value))
+        );
+        checkboxes.forEach(cb => {
+            cb.checked = true;
+        });
+    } else if (assignPreSelectAllSet && assignPreSelectAllSet.size > 0) {
+        checkboxes.forEach(cb => {
+            cb.checked = assignPreSelectAllSet.has(Number(cb.value));
+        });
+        assignPreSelectAllSet = null;
+    } else {
+        checkboxes.forEach(cb => {
+            cb.checked = false;
+        });
+        assignPreSelectAllSet = null;
     }
-    checkboxes.forEach(cb => {
-        cb.checked = checked;
-    });
     updateSelectedMitraCounter();
 }
 
 function updateSelectedMitraCounter() {
+    const selectAll = document.getElementById('assign-mitra-select-all');
+    const visible = Array.from(document.querySelectorAll('#assign-mitra-list label:not(.hidden) input[type="checkbox"]'));
     const count = document.querySelectorAll('#assign-mitra-list input[type="checkbox"]:checked').length;
-    document.getElementById('assign-mitra-counter').textContent = count > 0
-        ? count + ' mitra dipilih dari Master'
-        : '0 dipilih (tampilkan semua mitra aktif)';
+
+    if (selectAll) {
+        const visibleChecked = visible.filter(cb => cb.checked).length;
+        selectAll.checked = visible.length > 0 && visibleChecked === visible.length;
+        selectAll.indeterminate = visibleChecked > 0 && visibleChecked < visible.length;
+    }
+
+    const counter = document.getElementById('assign-mitra-counter');
+    if (counter) {
+        counter.textContent = count > 0 ? `${count} mitra dipilih` : '0 mitra dipilih';
+        counter.className = count > 0
+            ? 'text-xs font-mono text-[#0070f3]'
+            : 'text-xs font-mono text-[#888888] dark:text-[#707070]';
+    }
 }
 </script>
 @endsection

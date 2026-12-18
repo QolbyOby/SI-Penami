@@ -266,7 +266,7 @@
                             Nama Kriteria <span class="text-[#ee0000]">*</span>
                         </label>
                         <input type="text" id="create-criterion-name" name="name" value="{{ old('name') }}" required
-                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                             placeholder="Contoh: Kualitas & Kelengkapan Data">
                     </div>
 
@@ -277,7 +277,7 @@
                             Urutan Prioritas (Peringkat ROC) <span class="text-[#ee0000]">*</span>
                         </label>
                         <select id="create-criterion-priority" name="priority_rank" required
-                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition font-mono">
+                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition font-mono">
                             @for ($p = 1; $p <= $maxCreatePriority; $p++)
                                 <option value="{{ $p }}"
                                     {{ (int) old('priority_rank', $maxCreatePriority) === $p ? 'selected' : '' }}>
@@ -299,7 +299,7 @@
                                 class="flex items-center gap-3 p-3.5 rounded-md border cursor-pointer transition select-none has-checked:border-black dark:has-checked:border-white has-checked:bg-[#fafafa] dark:has-checked:bg-[#141414] border-[#ebebeb] dark:border-[#262626] hover:border-[#a1a1a1] dark:hover:border-[#404040]">
                                 <input type="radio" name="attribute" value="benefit"
                                     {{ old('attribute', 'benefit') === 'benefit' ? 'checked' : '' }}
-                                    class="w-4.5 h-4.5 text-black dark:text-white focus:ring-black dark:focus:ring-white border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414]">
+                                    class="w-4.5 h-4.5 text-black dark:text-white focus:ring-[#767676] border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414]">
                                 <div>
                                     <span class="text-sm font-medium text-[#171717] dark:text-[#ededed] block">Tinggi = Baik
                                         (Benefit)</span>
@@ -312,7 +312,7 @@
                                 class="flex items-center gap-3 p-3.5 rounded-md border cursor-pointer transition select-none has-checked:border-black dark:has-checked:border-white has-checked:bg-[#fafafa] dark:has-checked:bg-[#141414] border-[#ebebeb] dark:border-[#262626] hover:border-[#a1a1a1] dark:hover:border-[#404040]">
                                 <input type="radio" name="attribute" value="cost"
                                     {{ old('attribute', 'benefit') === 'cost' ? 'checked' : '' }}
-                                    class="w-4.5 h-4.5 text-black dark:text-white focus:ring-black dark:focus:ring-white border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414]">
+                                    class="w-4.5 h-4.5 text-black dark:text-white focus:ring-[#767676] border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414]">
                                 <div>
                                     <span class="text-sm font-medium text-[#171717] dark:text-[#ededed] block">Rendah = Baik
                                         (Cost)</span>
@@ -331,7 +331,7 @@
                         </label>
                         <input type="number" step="0.01" min="0" max="100" id="create-criterion-min-score"
                             name="min_score" value="{{ old('min_score', 60.0) }}"
-                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition font-mono"
+                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition font-mono"
                             placeholder="60.00">
                     </div>
 
@@ -342,7 +342,7 @@
                             Deskripsi (Opsional)
                         </label>
                         <textarea id="create-criterion-description" name="description" rows="2"
-                            class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                            class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                             placeholder="Panduan singkat penilaian kriteria...">{{ old('description') }}</textarea>
                     </div>
 
@@ -351,7 +351,7 @@
                         <input type="hidden" name="is_active" value="0">
                         <input type="checkbox" id="create-criterion-active" name="is_active" value="1"
                             {{ old('is_active', true) ? 'checked' : '' }}
-                            class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-black dark:focus:ring-white bg-white dark:bg-[#141414]">
+                            class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-[#767676] bg-white dark:bg-[#141414]">
                         <label for="create-criterion-active"
                             class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] cursor-pointer">Kriteria aktif</label>
                     </div>
@@ -379,13 +379,13 @@
                                     <div class="col-span-7">
                                         <input type="text" name="sub_criteria[{{ $idx }}][label]"
                                             value="{{ old('_drawer') === 'create-criterion-modal' ? ($row['label'] ?? '') : '' }}" placeholder="Label (mis. Sangat Baik)"
-                                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white">
+                                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676]">
                                     </div>
                                     <div class="col-span-4">
                                         <input type="number" step="0.01" min="0.01" max="100"
                                             name="sub_criteria[{{ $idx }}][value]"
                                             value="{{ old('_drawer') === 'create-criterion-modal' ? ($row['value'] ?? '') : '' }}" placeholder="Skor (1–100)"
-                                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white">
+                                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676]">
                                     </div>
                                     <div class="col-span-1 flex justify-end">
                                         <button type="button" onclick="removeSubCriterionRow(this)" title="Hapus baris"
@@ -473,7 +473,7 @@
                         </label>
                         <input type="text" id="edit-criterion-name" name="name"
                             value="{{ old('_drawer') === 'edit-criterion-modal' ? old('name') : '' }}" required
-                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                             placeholder="Contoh: Kualitas & Kelengkapan Data">
                     </div>
 
@@ -484,7 +484,7 @@
                             Urutan Prioritas (Peringkat ROC) <span class="text-[#ee0000]">*</span>
                         </label>
                         <select id="edit-criterion-priority" name="priority_rank" required
-                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition font-mono">
+                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition font-mono">
                             @for ($p = 1; $p <= max($maxEditPriority, $criteria->count()); $p++)
                                 <option value="{{ $p }}"
                                     {{ old('_drawer') === 'edit-criterion-modal' && (int) old('priority_rank') === $p ? 'selected' : '' }}>
@@ -506,7 +506,7 @@
                                 class="flex items-center gap-3 p-3.5 rounded-md border cursor-pointer transition select-none has-checked:border-black dark:has-checked:border-white has-checked:bg-[#fafafa] dark:has-checked:bg-[#141414] border-[#ebebeb] dark:border-[#262626] hover:border-[#a1a1a1] dark:hover:border-[#404040]">
                                 <input type="radio" id="edit-criterion-attr-benefit" name="attribute" value="benefit"
                                     {{ old('_drawer') === 'edit-criterion-modal' && old('attribute') === 'cost' ? '' : 'checked' }}
-                                    class="w-4.5 h-4.5 text-black dark:text-white focus:ring-black dark:focus:ring-white border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414]">
+                                    class="w-4.5 h-4.5 text-black dark:text-white focus:ring-[#767676] border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414]">
                                 <div>
                                     <span class="text-sm font-medium text-[#171717] dark:text-[#ededed] block">Tinggi = Baik
                                         (Benefit)</span>
@@ -519,7 +519,7 @@
                                 class="flex items-center gap-3 p-3.5 rounded-md border cursor-pointer transition select-none has-checked:border-black dark:has-checked:border-white has-checked:bg-[#fafafa] dark:has-checked:bg-[#141414] border-[#ebebeb] dark:border-[#262626] hover:border-[#a1a1a1] dark:hover:border-[#404040]">
                                 <input type="radio" id="edit-criterion-attr-cost" name="attribute" value="cost"
                                     {{ old('_drawer') === 'edit-criterion-modal' && old('attribute') === 'cost' ? 'checked' : '' }}
-                                    class="w-4.5 h-4.5 text-black dark:text-white focus:ring-black dark:focus:ring-white border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414]">
+                                    class="w-4.5 h-4.5 text-black dark:text-white focus:ring-[#767676] border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414]">
                                 <div>
                                     <span class="text-sm font-medium text-[#171717] dark:text-[#ededed] block">Rendah = Baik
                                         (Cost)</span>
@@ -539,7 +539,7 @@
                         <input type="number" step="0.01" min="0" max="100" id="edit-criterion-min-score"
                             name="min_score"
                             value="{{ old('_drawer') === 'edit-criterion-modal' ? old('min_score') : '' }}"
-                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition font-mono"
+                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition font-mono"
                             placeholder="60.00">
                     </div>
 
@@ -550,7 +550,7 @@
                             Deskripsi (Opsional)
                         </label>
                         <textarea id="edit-criterion-description" name="description" rows="2"
-                            class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                            class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                             placeholder="Panduan singkat penilaian kriteria...">{{ old('_drawer') === 'edit-criterion-modal' ? old('description') : '' }}</textarea>
                     </div>
 
@@ -559,7 +559,7 @@
                         <input type="hidden" name="is_active" value="0">
                         <input type="checkbox" id="edit-criterion-active" name="is_active" value="1"
                             {{ old('_drawer') === 'edit-criterion-modal' ? (old('is_active') ? 'checked' : '') : 'checked' }}
-                            class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-black dark:focus:ring-white bg-white dark:bg-[#141414]">
+                            class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-[#767676] bg-white dark:bg-[#141414]">
                         <label for="edit-criterion-active"
                             class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] cursor-pointer">Kriteria aktif</label>
                     </div>
@@ -587,13 +587,13 @@
                                     <div class="col-span-7">
                                         <input type="text" name="sub_criteria[{{ $idx }}][label]"
                                             value="{{ $row['label'] ?? '' }}" placeholder="Label (mis. Sangat Baik)"
-                                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white">
+                                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676]">
                                     </div>
                                     <div class="col-span-4">
                                         <input type="number" step="0.01" min="0.01" max="100"
                                             name="sub_criteria[{{ $idx }}][value]"
                                             value="{{ $row['value'] ?? '' }}" placeholder="Skor (1–100)"
-                                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white">
+                                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676]">
                                     </div>
                                     <div class="col-span-1 flex justify-end">
                                         <button type="button" onclick="removeSubCriterionRow(this)" title="Hapus baris"
@@ -635,11 +635,11 @@
                 row.innerHTML = `
                     <div class="col-span-7">
                         <input type="text" name="sub_criteria[${idx}][label]" placeholder="Label (mis. Baik)"
-                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white">
+                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676]">
                     </div>
                     <div class="col-span-4">
                         <input type="number" step="0.01" min="0.01" max="100" name="sub_criteria[${idx}][value]" placeholder="Skor (1–100)"
-                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white">
+                            class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676]">
                     </div>
                     <div class="col-span-1 flex justify-end">
                         <button type="button" onclick="removeSubCriterionRow(this)" title="Hapus baris"

@@ -23,7 +23,7 @@
             ['key' => 'viewer', 'label' => 'Viewer', 'desc' => 'Semua Akses (Read-Only)'],
         ] as $card)
             <a href="{{ route('users.index', ['role' => $card['key']]) }}"
-                class="bg-white flex flex-col justify-center gap-8  dark:bg-[#0a0a0a] rounded-lg border {{ $roleFilter === $card['key'] ? 'border-black dark:border-white' : 'border-[#ebebeb] dark:border-[#262626]' }} p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-black dark:hover:border-white transition">
+                class="bg-white flex flex-col justify-center gap-3  dark:bg-[#0a0a0a] rounded-lg border {{ $roleFilter === $card['key'] ? 'border-black dark:border-white' : 'border-[#ebebeb] dark:border-[#262626]' }} p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-black dark:hover:border-white transition">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-mono  tracking-wider text-[#888888] dark:text-[#707070]">{{ $card['label'] }}</span>
                 </div>
@@ -36,7 +36,7 @@
     <form method="GET" action="{{ route('users.index') }}"
         class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-wrap items-center gap-2.5">
         <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama atau email..."
-            class="flex-1 min-w-[200px] h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
+            class="flex-1 min-w-[200px] h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
         @php
             $userRoleOptions = [
                 ['value' => '', 'label' => 'Semua Role'],

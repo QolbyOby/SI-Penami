@@ -9,10 +9,10 @@
 
 <div id="{{ $id }}" data-modal data-open="false" role="dialog" aria-modal="true" aria-hidden="true"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div data-modal-backdrop onclick="closeModal('{{ $id }}')" class="fixed inset-0 bg-black/45"></div>
+    <div data-modal-backdrop onclick="closeModal('{{ $id }}')" class="fixed inset-0 bg-black/80"></div>
     <div data-modal-panel
         class="relative z-10 w-full {{ $maxWidth }} max-h-[88vh] overflow-y-auto bg-white dark:bg-[#0a0a0a] rounded-lg p-6 shadow-xl border border-[#ebebeb] dark:border-[#262626] space-y-4">
-        <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#ebebeb] dark:border-[#262626]">
+        <div class="flex items-start justify-between gap-3 pb-1 ">
             <div class="min-w-0">
                 <h3 @if($titleId) id="{{ $titleId }}" @endif
                     class="text-base font-semibold text-[#171717] dark:text-[#ededed] truncate">

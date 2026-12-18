@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'SI-PENAMI' }} — BPS SPK</title>
+    <title>{{ $title ?? 'MANTRA' }} — BPS SPK</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.svg') }}?v=2">
 
     <!-- Anti-FOUC Blocking Theme Resolution Script -->
     <script>
@@ -78,7 +80,7 @@
         [data-drawer] {
             visibility: hidden;
             pointer-events: none;
-            transition: visibility 0s linear 280ms;
+            transition: visibility 0s linear 220ms;
         }
         [data-drawer][data-open="true"] {
             visibility: visible;
@@ -87,15 +89,14 @@
         }
         [data-drawer-backdrop] {
             opacity: 0;
-            transition: opacity 260ms cubic-bezier(0.32, 0.72, 0, 1);
-            will-change: opacity;
+            transition: opacity 220ms cubic-bezier(0.32, 0.72, 0, 1);
         }
         [data-drawer][data-open="true"] [data-drawer-backdrop] {
             opacity: 1;
         }
         [data-drawer-panel] {
             transform: translate3d(100%, 0, 0);
-            transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+            transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
             will-change: transform;
         }
         [data-drawer][data-open="true"] [data-drawer-panel] {
@@ -106,7 +107,7 @@
         [data-modal] {
             visibility: hidden;
             pointer-events: none;
-            transition: visibility 0s linear 180ms;
+            transition: visibility 0s linear 160ms;
         }
         [data-modal][data-open="true"] {
             visibility: visible;
@@ -115,8 +116,7 @@
         }
         [data-modal-backdrop] {
             opacity: 0;
-            transition: opacity 180ms ease-out;
-            will-change: opacity;
+            transition: opacity 160ms ease-out;
         }
         [data-modal][data-open="true"] [data-modal-backdrop] {
             opacity: 1;
@@ -124,7 +124,7 @@
         [data-modal-panel] {
             opacity: 0;
             transform: translate3d(0, 8px, 0) scale(0.98);
-            transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
             will-change: opacity, transform;
         }
         [data-modal][data-open="true"] [data-modal-panel] {
@@ -141,6 +141,21 @@
         table[data-sticky-scroll-header][data-native-sticky="true"] thead th {
             top: 3.5rem !important;
         }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        @keyframes btn-spin {
+            to { transform: rotate(360deg); }
+        }
+        .btn-spinner {
+            animation: btn-spin 0.7s linear infinite;
+        }
     </style>
 </head>
 
@@ -156,10 +171,8 @@
                 </svg>
             </button> --}}
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-[#171717] dark:text-white">
-                <svg class="w-4.5 h-4.5 fill-current text-black dark:text-white shrink-0" viewBox="0 0 1155 1000">
-                    <path d="m577.3 0 577.4 1000H0z" />
-                </svg>
-                <span class="text-base font-semibold tracking-tight">SI-PENAMI</span>
+                <x-logo class="h-5" />
+                <span class="text-base font-semibold tracking-tight">MANTRA</span>
             </a>
         </div>
 
@@ -200,8 +213,9 @@
                     class="h-16 px-5 border-b border-[#ebebeb] dark:border-[#262626] flex items-center justify-between">
                     <a href="{{ route('dashboard') }}"
                         class="flex items-center gap-2.5 text-[#171717] dark:text-white hover:opacity-85 transition">
+                        <x-logo class="h-5" />
                         <div class="flex flex-col">
-                            <span class="text-base font-semibold tracking-tight leading-none">SI-PENAMI</span>
+                            <span class="text-base font-semibold tracking-tight leading-none">MANTRA</span>
                             {{-- <span class="text-xs font-mono text-[#888888] dark:text-[#707070] leading-tight mt-1">BPS SPK SAW</span> --}}
                         </div>
                     </a>
@@ -225,7 +239,7 @@
                 <!-- Group: General -->
                 <div class="space-y-1">
                     <div
-                        class="px-2.5 text-xs font-mono uppercase tracking-wider text-[#888888] dark:text-[#707070] mb-2 font-medium">
+                        class="px-2.5 text-sm font-mono  tracking-wider text-[#888888] dark:text-[#707070] mb-2 font-medium">
                         Utama
                     </div>
                     <a href="{{ route('dashboard') }}"
@@ -243,11 +257,11 @@
                 <!-- Group: Management & Evaluation -->
                 <div class="space-y-1">
                     <div
-                        class="px-2.5 text-xs font-mono uppercase tracking-wider text-[#888888] dark:text-[#707070] mb-2 font-medium">
+                        class="px-2.5 text-sm font-mono  tracking-wider text-[#888888] dark:text-[#707070] mb-2 font-medium">
                         Manajemen &amp; Penilaian
                     </div>
 
-                    @if ($navUser->isAdmin() || $navUser->isViewer() || $navUser->isKetuaTim())
+                    @if ($navUser->isAdmin() || $navUser->isViewer())
                         <a href="{{ route('criteria.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition relative {{ request()->routeIs('criteria.*') ? 'bg-[#f5f5f5] dark:bg-[#141414] text-[#171717] dark:text-white font-medium before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-[#171717] dark:before:bg-white before:rounded-r' : 'text-[#666666] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white hover:bg-[#fafafa] dark:hover:bg-[#141414]' }}">
                             <svg class="w-4.5 h-4.5 shrink-0 {{ request()->routeIs('criteria.*') ? 'text-[#171717] dark:text-white' : 'text-[#888888] dark:text-[#707070]' }}"
@@ -304,7 +318,7 @@
                 <!-- Group: Analytics & Outputs -->
                 <div class="space-y-1">
                     <div
-                        class="px-2.5 text-xs font-mono uppercase tracking-wider text-[#888888] dark:text-[#707070] mb-2 font-medium">
+                        class="px-2.5 text-sm font-mono  tracking-wider text-[#888888] dark:text-[#707070] mb-2 font-medium">
                         Analisis &amp; Laporan
                     </div>
 
@@ -324,23 +338,23 @@
                         <span>Matriks SAW</span>
                     </a>
 
-                    @if ($navUser->isAdmin() || $navUser->isViewer() || $navUser->isKetuaTim())
-                        <a href="{{ route('reports.index') }}"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition relative {{ request()->routeIs('reports.*') ? 'bg-[#f5f5f5] dark:bg-[#141414] text-[#171717] dark:text-white font-medium before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-[#171717] dark:before:bg-white before:rounded-r' : 'text-[#666666] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white hover:bg-[#fafafa] dark:hover:bg-[#141414]' }}">
-                            <svg class="w-4.5 h-4.5 shrink-0 {{ request()->routeIs('reports.*') ? 'text-[#171717] dark:text-white' : 'text-[#888888] dark:text-[#707070]' }}"
-                                fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                                <circle cx="12" cy="4.25" r="1.4" />
-                                <path stroke-linecap="round" d="M9.6 8.85a2.45 2.45 0 0 1 4.8 0" />
-                                <circle cx="5.25" cy="7.5" r="1.3" />
-                                <path stroke-linecap="round" d="M3.1 11.85a2.2 2.2 0 0 1 4.3 0" />
-                                <circle cx="18.75" cy="9" r="1.3" />
-                                <path stroke-linecap="round" d="M16.6 13.35a2.2 2.2 0 0 1 4.3 0" />
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M8.5 20.5V13a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v7.5M8.5 14.75H4a1.5 1.5 0 0 0-1.5 1.5V19A1.5 1.5 0 0 0 4 20.5h16a1.5 1.5 0 0 0 1.5-1.5v-1.25a1.5 1.5 0 0 0-1.5-1.5h-4.5" />
-                            </svg>
-                            <span>Perangkingan Akhir</span>
-                        </a>
+                    <a href="{{ route('reports.index') }}"
+                        class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition relative {{ request()->routeIs('reports.*') ? 'bg-[#f5f5f5] dark:bg-[#141414] text-[#171717] dark:text-white font-medium before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-[#171717] dark:before:bg-white before:rounded-r' : 'text-[#666666] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white hover:bg-[#fafafa] dark:hover:bg-[#141414]' }}">
+                        <svg class="w-4.5 h-4.5 shrink-0 {{ request()->routeIs('reports.*') ? 'text-[#171717] dark:text-white' : 'text-[#888888] dark:text-[#707070]' }}"
+                            fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <circle cx="12" cy="4.25" r="1.4" />
+                            <path stroke-linecap="round" d="M9.6 8.85a2.45 2.45 0 0 1 4.8 0" />
+                            <circle cx="5.25" cy="7.5" r="1.3" />
+                            <path stroke-linecap="round" d="M3.1 11.85a2.2 2.2 0 0 1 4.3 0" />
+                            <circle cx="18.75" cy="9" r="1.3" />
+                            <path stroke-linecap="round" d="M16.6 13.35a2.2 2.2 0 0 1 4.3 0" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8.5 20.5V13a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v7.5M8.5 14.75H4a1.5 1.5 0 0 0-1.5 1.5V19A1.5 1.5 0 0 0 4 20.5h16a1.5 1.5 0 0 0 1.5-1.5v-1.25a1.5 1.5 0 0 0-1.5-1.5h-4.5" />
+                        </svg>
+                        <span>Perangkingan Akhir</span>
+                    </a>
 
+                    @if ($navUser->isAdmin() || $navUser->isViewer() || $navUser->isPegawai())
                         <a href="{{ route('workloads.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition relative {{ request()->routeIs('workloads.*') ? 'bg-[#f5f5f5] dark:bg-[#141414] text-[#171717] dark:text-white font-medium before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-[#171717] dark:before:bg-white before:rounded-r' : 'text-[#666666] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white hover:bg-[#fafafa] dark:hover:bg-[#141414]' }}">
                             <svg class="w-4.5 h-4.5 shrink-0 {{ request()->routeIs('workloads.*') ? 'text-[#171717] dark:text-white' : 'text-[#888888] dark:text-[#707070]' }}"
@@ -431,7 +445,7 @@
             <header
                 class="hidden lg:flex sticky top-0 z-40 items-center justify-between h-14 px-8 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#ebebeb] dark:border-[#262626]">
                 <div class="flex items-center gap-2.5 text-sm">
-                    <span class="text-[#888888] dark:text-[#707070]">SI-PENAMI</span>
+                    <span class="text-[#888888] dark:text-[#707070]">MANTRA</span>
                     <span class="text-[#ebebeb] dark:text-[#333333]">/</span>
                     <span class="font-medium text-[#171717] dark:text-[#ededed]">{{ $title ?? 'Ruang Kerja' }}</span>
                 </div>
@@ -489,8 +503,8 @@
                 <div
                     class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#888888] dark:text-[#707070]">
                     <div class="flex items-center gap-2">
-                        <span class="font-medium text-[#171717] dark:text-[#ededed]">SI-PENAMI</span>
-                        <span>— Sistem Informasi Penilaian Kinerja Mitra Statistik</span>
+                        <span class="font-medium text-[#171717] dark:text-[#ededed]">MANTRA</span>
+                        <span>— Manajemen &amp; Penilaian Mitra Statistik</span>
                     </div>
                     <div class="flex items-center gap-4 font-mono text-xs">
                         <span>Badan Pusat Statistik</span>
@@ -1022,6 +1036,80 @@
                 window.addEventListener('scroll', onScroll, { passive: true });
                 window.addEventListener('resize', () => controllers.forEach((c) => c.measure()), { passive: true });
             }
+
+            // Submit button loading state (supports [data-loading-text] & external [form="..."] buttons)
+            const loadingSpinnerSvg = '<svg class="btn-spinner w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="2.5"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+            const activeLoadingButtons = [];
+
+            const getFormSubmitButtons = (form) => {
+                const inside = Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]'));
+                const external = form.id
+                    ? Array.from(document.querySelectorAll(`button[type="submit"][form="${CSS.escape(form.id)}"], input[type="submit"][form="${CSS.escape(form.id)}"]`))
+                    : [];
+                return Array.from(new Set([...inside, ...external]));
+            };
+
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement)) return;
+
+                const submitter = e.submitter instanceof HTMLElement
+                    ? e.submitter
+                    : getFormSubmitButtons(form).find((b) => b.hasAttribute('data-loading-text'));
+
+                if (!submitter || !submitter.hasAttribute('data-loading-text')) return;
+
+                if (form.dataset.submitting === '1') {
+                    e.preventDefault();
+                    return;
+                }
+                form.dataset.submitting = '1';
+
+                // Preserve clicked button's name/value (e.g. run_saw=1) before disabling
+                if (submitter.getAttribute('name')) {
+                    const hidden = document.createElement('input');
+                    hidden.type = 'hidden';
+                    hidden.name = submitter.getAttribute('name');
+                    hidden.value = submitter.getAttribute('value') ?? '';
+                    hidden.dataset.submitterMirror = '1';
+                    form.appendChild(hidden);
+                }
+
+                const buttons = getFormSubmitButtons(form);
+                buttons.forEach((btn) => {
+                    btn.disabled = true;
+                    btn.classList.add('pointer-events-none');
+                    if (btn !== submitter) {
+                        btn.style.opacity = '0.55';
+                    }
+                });
+
+                const originalHtml = submitter.innerHTML;
+                const width = submitter.getBoundingClientRect().width;
+                if (width > 0) submitter.style.minWidth = `${Math.ceil(width)}px`;
+                submitter.style.opacity = '0.85';
+                submitter.innerHTML = loadingSpinnerSvg;
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = submitter.getAttribute('data-loading-text') || 'Memproses...';
+                submitter.appendChild(labelSpan);
+
+                activeLoadingButtons.push({ form, submitter, buttons, originalHtml });
+            });
+
+            window.addEventListener('pageshow', function () {
+                while (activeLoadingButtons.length) {
+                    const entry = activeLoadingButtons.pop();
+                    entry.form.dataset.submitting = '';
+                    entry.form.querySelectorAll('input[data-submitter-mirror="1"]').forEach((el) => el.remove());
+                    entry.submitter.innerHTML = entry.originalHtml;
+                    entry.submitter.style.minWidth = '';
+                    entry.buttons.forEach((btn) => {
+                        btn.disabled = false;
+                        btn.style.opacity = '';
+                        btn.classList.remove('pointer-events-none');
+                    });
+                }
+            });
         });
     </script>
 </body>

@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-2">
     <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 ">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-7 ">
         <div>
             <h1 class="text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">Ringkasan Sistem</h1>
         </div>
@@ -15,24 +15,17 @@
                 <span>Input Nilai Mitra</span>
             </a>
             @endif
-            @if(!Auth::user()->isPegawai())
             <a href="{{ route('reports.index') }}"
                 class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-[#171717] dark:text-[#ededed] text-sm font-medium transition">
                 <span>Lihat Peringkat Lengkap</span>
             </a>
-            @else
-            <a href="{{ route('calculations.index') }}"
-                class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-[#171717] dark:text-[#ededed] text-sm font-medium transition">
-                <span>Lihat Matriks SAW</span>
-            </a>
-            @endif
         </div>
     </div>
 
     <!-- 3 Kartu Metrik -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <!-- Metrik 1: Mitra Aktif -->
-        <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-8">
+        <div class="bg-white dark:bg-[#0F0F0F] rounded-lg border border-[#ebebeb] dark:border-[#262626] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-8">
             <span class="text-xs font-mono tracking-wider text-[#888888] dark:text-[#707070] block">Mitra Aktif</span>
             <div class="flex items-baseline justify-between gap-2">
                 <span class="text-2xl font-mono font-semibold text-[#171717] dark:text-[#ededed]">{{ $totalMitra }}</span>
@@ -43,7 +36,7 @@
         </div>
 
         <!-- Metrik 2: Semua Kegiatan Survei -->
-        <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-8">
+        <div class="bg-white dark:bg-[#0F0F0F] rounded-lg border border-[#ebebeb] dark:border-[#262626] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-8">
             <span class="text-xs font-mono tracking-wider text-[#888888] dark:text-[#707070] block">Kegiatan Survei</span>
             <div class="flex items-baseline justify-between gap-2">
                 <span class="text-2xl font-mono font-semibold text-[#171717] dark:text-[#ededed]">{{ $allPeriodsCount }}</span>
@@ -54,7 +47,7 @@
         </div>
 
         <!-- Metrik 3: Mitra Overload & Bentrok Jadwal -->
-        <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-8">
+        <div class="bg-white dark:bg-[#0F0F0F] rounded-lg border border-[#ebebeb] dark:border-[#262626] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-8">
             <span class="text-xs font-mono tracking-wider text-[#888888] dark:text-[#707070] block">Mitra Overload (&gt; 5)</span>
             <div class="flex items-baseline justify-between gap-2">
                 <span class="text-2xl font-mono font-semibold {{ $overloadCount > 0 ? 'text-[#ee0000]' : 'text-[#171717] dark:text-[#ededed]' }}">{{ $overloadCount }}</span>
@@ -66,14 +59,14 @@
     </div>
 
     <!-- Main Content Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-2">
         <!-- Top 3 Mitras (Podium) -->
-        <div class="lg:col-span-2 bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col">
+        <div class="lg:col-span-2 bg-white dark:bg-[#0F0F0F] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col">
             <div class="px-5 py-4 border-b border-[#ebebeb] dark:border-[#262626] flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">Peringkat Mitra Terbaik</h2>
                 </div>
-                <a href="{{ Auth::user()->isPegawai() ? route('calculations.index') : route('reports.index') }}" class="inline-flex items-center gap-1.5 text-xs text-[#0070f3] hover:underline font-mono">
+                <a href="{{ route('reports.index') }}" class="inline-flex items-center gap-1.5 text-xs text-[#0070f3] hover:underline font-mono">
                     <span>Lihat semua</span>
                     <span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] leading-none">{{ $totalCalculated }}</span>
                 </a>
@@ -145,7 +138,7 @@
                                     </div>
 
                                     @if($item)
-                                        @if(!Auth::user()->isPegawai())
+                                        @if(Auth::user()->isAdmin() || Auth::user()->isViewer())
                                             <a href="{{ route('mitras.show', $item->mitra_id) }}"
                                                 class="text-sm font-semibold text-[#171717] dark:text-[#ededed] hover:text-[#0070f3] transition truncate w-full"
                                                 title="{{ $item->mitra->name }}">
@@ -169,11 +162,11 @@
                                 </div>
 
                                 <!-- Balok Persegi Panjang Podium -->
-                                <div class="w-full {{ $slot['barHeight'] }} rounded-xl bg-[#171717] dark:bg-white border border-b-0 border-[#171717] dark:border-white text-white dark:text-[#0a0a0a] shadow-sm flex flex-col items-center justify-center px-3 transition">
-                                    <span class="text-2xl sm:text-3xl font-mono font-bold tracking-tight leading-none">
+                                <div class="w-full {{ $slot['barHeight'] }} rounded-xl bg-[#171717] dark:bg-[#171717] border border-b-0 border-[#171717]  text-white dark:text-[#0a0a0a] shadow-sm flex flex-col items-center justify-center px-3 transition">
+                                    <span class="text-2xl sm:text-3xl dark:text-white font-mono font-bold tracking-tight leading-none">
                                         #{{ $item ? $item->rank : $slot['place'] }}
                                     </span>
-                                    <span class="mt-2 text-xs font-mono text-white/75 dark:text-black/70">
+                                    <span class="mt-2 text-xs font-mono text-white/75 dark:text-white">
                                         {{ $item ? number_format((float) $item->final_score, 3).' V' : '—' }}
                                     </span>
                                 </div>
@@ -185,7 +178,7 @@
         </div>
 
         <!-- Recommendation Distribution Panel -->
-        <div class="bg-white dark:bg-[#0a0a0a] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-5 space-y-5">
+        <div class="bg-white dark:bg-[#0F0F0F] rounded-lg border border-[#ebebeb] dark:border-[#262626] shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-5 space-y-5">
             <div>
                 <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">Kategori Rekomendasi</h2>
                 <p class="text-xs text-[#888888] dark:text-[#707070] mt-0.5">Distribusi berdasarkan ambang batas keputusan</p>

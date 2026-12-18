@@ -146,7 +146,7 @@
                             <span class="font-mono font-medium text-base text-[#171717] dark:text-[#ededed]">{{ $res->evaluationPeriod->survey_name }}</span>
                         </td>
                         <td class="py-3.5 px-4 text-center font-mono text-xs text-[#888888] dark:text-[#707070]">
-                            {{ $res->calculated_at ? $res->calculated_at->format('d/m/Y') : '—' }}
+                            {{ $res->calculated_at ? $res->calculated_at->translatedFormat('d M Y') : '—' }}
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             <div class="inline-flex flex-wrap gap-1.5 justify-center max-w-xs">
@@ -234,8 +234,8 @@
                     'year' => $res->evaluationPeriod->year,
                     'survey_name' => $res->evaluationPeriod->survey_name,
                     'date_range' => ($res->evaluationPeriod->start_date && $res->evaluationPeriod->end_date)
-                        ? $res->evaluationPeriod->start_date->format('d/m/Y').' - '.$res->evaluationPeriod->end_date->format('d/m/Y')
-                        : ($res->calculated_at ? $res->calculated_at->format('d/m/Y') : '—'),
+                        ? $res->evaluationPeriod->start_date->translatedFormat('d M Y').' – '.$res->evaluationPeriod->end_date->translatedFormat('d M Y')
+                        : ($res->calculated_at ? $res->calculated_at->translatedFormat('d M Y') : '—'),
                     'notes' => $res->notes,
                 ],
             ]);
@@ -283,7 +283,7 @@
                         </label>
                         <input type="text" id="show-edit-nik" name="nik" value="{{ old('nik', $mitra->nik) }}"
                             required maxlength="16" minlength="16"
-                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                             placeholder="3201010000000001">
                         <span class="text-xs text-[#888888] dark:text-[#707070] font-mono mt-1 block">16 digit nomor induk
                             kependudukan unik.</span>
@@ -297,7 +297,7 @@
                             </label>
                             <input type="text" id="show-edit-id-sobat" name="id_sobat"
                                 value="{{ old('id_sobat', $mitra->id_sobat) }}" maxlength="50"
-                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                 placeholder="SOBAT-3201-0001">
                         </div>
 
@@ -308,7 +308,7 @@
                             </label>
                             <input type="email" id="show-edit-email" name="email"
                                 value="{{ old('email', $mitra->email) }}" maxlength="150"
-                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                 placeholder="nama@sobat.bps.go.id">
                         </div>
                     </div>
@@ -320,7 +320,7 @@
                         </label>
                         <input type="text" id="show-edit-name" name="name" value="{{ old('name', $mitra->name) }}"
                             required
-                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition">
+                            class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -331,7 +331,7 @@
                             </label>
                             <input type="text" id="show-edit-district" name="district"
                                 value="{{ old('district', $mitra->district) }}" required
-                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition">
+                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition">
                         </div>
 
                         <div>
@@ -341,7 +341,7 @@
                             </label>
                             <input type="text" id="show-edit-phone" name="phone"
                                 value="{{ old('phone', $mitra->phone) }}"
-                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition">
+                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition">
                         </div>
                     </div>
 
@@ -351,14 +351,14 @@
                             Alamat Domisili
                         </label>
                         <textarea id="show-edit-address" name="address" rows="2"
-                            class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition">{{ old('address', $mitra->address) }}</textarea>
+                            class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition">{{ old('address', $mitra->address) }}</textarea>
                     </div>
 
                     <div class="flex items-center gap-2.5 pt-1">
                         <input type="hidden" name="is_active" value="0">
                         <input type="checkbox" id="show-edit-active" name="is_active" value="1"
                             {{ old('is_active', $mitra->is_active) ? 'checked' : '' }}
-                            class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-black dark:focus:ring-white bg-white dark:bg-[#141414]">
+                            class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-[#767676] bg-white dark:bg-[#141414]">
                         <label for="show-edit-active"
                             class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] cursor-pointer">Mitra aktif</label>
                     </div>
@@ -402,9 +402,9 @@
 
         document.getElementById('mdn-body').innerHTML = `
             <div class="p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414]">
-                <div class="flex items-center justify-between gap-2 text-xs font-mono text-[#0070f3] mb-1">
-                    <span class="inline-flex items-center gap-1.5">
-                        <span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] leading-none">${escapeMdnHtml(data.year)}</span>
+                <div class="flex items-center justify-between gap-2 text-xs font-mono text-[#171717] dark:text-[#ededed] mb-1">
+                    <span class="inline-flex items-center gap-1.5 font-sans font-medium">
+                        <span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">${escapeMdnHtml(data.year)}</span>
                         <span>${escapeMdnHtml(data.survey_name)}</span>
                     </span>
                     <span class="text-[#888888] dark:text-[#707070]">${escapeMdnHtml(data.date_range)}</span>

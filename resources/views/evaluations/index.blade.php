@@ -64,7 +64,7 @@
                         class="inline-flex items-center gap-2 h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
                         <span>Pilih Peserta Mitra</span>
                         <span
-                            class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">{{ $totalMitras }}</span>
+                            class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">{{ $assignedMitraIds->count() }}</span>
                     </button>
                 @endif
                 <button type="button" onclick="openEvalHistoryDrawer()"
@@ -75,14 +75,14 @@
                 </button>
 
                 @if (Auth::user()->canEvaluate())
-                    <button type="submit" form="eval-form"
-                        class="h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
+                    <button type="submit" form="eval-form" data-loading-text="Menyimpan..."
+                        class="h-9 px-3.5 inline-flex items-center justify-center gap-2 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-sm font-medium text-[#171717] dark:text-[#ededed] transition">
                         Simpan Perubahan
                     </button>
 
-                    <button type="submit" form="eval-form" name="run_saw" value="1"
-                        class="h-9 px-4 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
-                        Simpan & Proses SAW 
+                    <button type="submit" form="eval-form" name="run_saw" value="1" data-loading-text="Memproses SAW..."
+                        class="h-9 px-4 inline-flex items-center justify-center gap-2 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
+                        Simpan & Proses SAW
                     </button>
                 @else
                     <span
@@ -226,7 +226,7 @@
                                                         (float) $val > $minThreshold));
                                         @endphp
                                         <td
-                                            class="py-2 px-3.5 border-l border-[#ebebeb] dark:border-[#262626] {{ $isFailing ? 'bg-[#f7d4d6]/20 dark:bg-[#ee0000]/10' : '' }}">
+                                            class="py-2 px-3.5 border-l border-[#ebebeb] dark:border-[#262626]>
                                             <div class="relative">
                                                 <input type="number" step="0.01" min="1" max="100"
                                                     name="scores[{{ $mitra->id }}][{{ $c->id }}]"
@@ -236,8 +236,8 @@
                                                     data-attribute="{{ $c->attribute }}"
                                                     oninput="checkScoreThreshold(this)"
                                                     {{ Auth::user()->canEvaluate() ? '' : 'disabled' }}
-                                                    class="w-full h-9 px-2.5 rounded border font-mono text-sm text-center transition focus:outline-none {{ $isFailing ? 'border-[#ee0000] text-[#ee0000] bg-[#f7d4d6]/30 dark:bg-[#ee0000]/20 focus:border-[#ee0000] focus:ring-1 focus:ring-[#ee0000]' : 'border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white' }}">
-                                                
+                                                    class="w-full h-9 px-2.5 rounded border font-mono text-sm text-center transition focus:outline-none {{ $isFailing ? 'border-[#ee0000] text-[#ee0000] bg-[#f7d4d6]/30 dark:bg-[#ee0000]/20 focus:border-[#ee0000] focus:ring-1 focus:ring-[#ee0000]' : 'border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:border-[#767676] focus:ring-1 focus:ring-[#767676]' }}">
+
                                             </div>
                                         </td>
                                     @endforeach
@@ -288,7 +288,7 @@
         <!-- Floating Popover Input Catatan (Atas-Kiri Tombol, GPU-Composited) -->
         <div id="eval-note-popover" data-note-pop data-open="false" data-side="top" role="dialog"
             aria-label="Catatan Evaluasi" aria-hidden="true"
-            class="fixed z-[60] w-72 sm:w-80 p-2.5 rounded-lg bg-white dark:bg-[#141414] text-[#171717] dark:text-[#ededed] border border-[#ebebeb] dark:border-[#333333] shadow-lg">
+            class="fixed z-[60] w-72 sm:w-80 p-2.5 rounded-lg bg-white dark:bg-[#0A0A0A] text-[#171717] dark:text-[#ededed] border border-[#ebebeb] dark:border-[#333333] shadow-lg">
             <div class="flex items-center justify-between gap-2 mb-1.5">
                 <span id="eval-note-title" class="text-xs font-medium text-[#171717] dark:text-[#ededed] truncate"></span>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -303,7 +303,7 @@
                 oninput="syncEvalNoteInput()"
                 onkeydown="if (event.key === 'Escape' || ((event.ctrlKey || event.metaKey) && event.key === 'Enter')) { event.preventDefault(); closeEvalNotePopover(); }"
                 {{ Auth::user()->canEvaluate() ? '' : 'readonly' }}
-                class="w-full p-2.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs leading-relaxed text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#0a0a0a] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:bg-white dark:focus:bg-[#0a0a0a] transition-colors resize-y"></textarea>
+                class="w-full p-2.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs leading-relaxed text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:bg-white dark:focus:bg-[#141414] transition-colors resize-y"></textarea>
             <div class="mt-1.5 flex items-center justify-between gap-2">
                 @if (Auth::user()->canEvaluate())
                     <button type="button" id="eval-note-clear-btn" onclick="clearEvalNoteTextarea()"
@@ -324,35 +324,6 @@
             </div>
         </div>
 
-        <style>
-            [data-note-pop] {
-                visibility: hidden;
-                pointer-events: none;
-                opacity: 0;
-                transform-origin: bottom right;
-                transform: translate3d(0, 6px, 0) scale(0.97);
-                will-change: opacity, transform;
-                transition:
-                    opacity 120ms ease-in,
-                    transform 120ms ease-in,
-                    visibility 0s linear 120ms;
-            }
-            [data-note-pop][data-side="bottom"] {
-                transform-origin: top right;
-                transform: translate3d(0, -6px, 0) scale(0.97);
-            }
-            [data-note-pop][data-open="true"] {
-                visibility: visible;
-                pointer-events: auto;
-                opacity: 1;
-                transform: translate3d(0, 0, 0) scale(1);
-                transition:
-                    opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
-                    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
-                    visibility 0s linear 0s;
-            }
-        </style>
-
         <!-- Assign Mitras from Master Drawer (Slide-over Kanan) -->
         <x-drawer id="assign-eval-mitras-modal" title="Pilih Peserta Mitra dari Master Data">
             <x-slot:headerSubtitle>
@@ -366,25 +337,26 @@
                 class="flex-1 flex flex-col min-h-0">
                 @csrf
                 <div class="flex-1 flex flex-col min-h-0 px-6 py-5 space-y-3">
-                    <div class="flex items-center gap-2 shrink-0">
-                        <input type="text" id="eval-assign-search" placeholder="Cari nama, NIK, atau kecamatan di Master..."
-                            oninput="filterEvalMitras(this)"
-                            class="flex-1 h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-black dark:focus:border-white">
-                        <button type="button" onclick="toggleAllEvalMitras(true)"
-                            class="h-9 px-2.5 rounded border border-[#ebebeb] dark:border-[#262626] text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#fafafa] dark:hover:bg-[#141414]">
-                            Pilih Semua
-                        </button>
-                        <button type="button" onclick="toggleAllEvalMitras(false)"
-                            class="h-9 px-2.5 rounded border border-[#ebebeb] dark:border-[#262626] text-xs font-mono text-[#888888] dark:text-[#707070] hover:bg-[#fafafa] dark:hover:bg-[#141414]">
-                            Reset
-                        </button>
+                    <div class="shrink-0 flex items-center justify-between gap-2">
+                        <span class="text-sm font-medium text-[#4d4d4d] dark:text-[#a1a1a1]">Daftar Mitra Aktif</span>
+                        <label for="eval-assign-select-all"
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white cursor-pointer select-none">
+                            <input type="checkbox" id="eval-assign-select-all"
+                                onchange="toggleAllEvalMitras(this.checked)"
+                                class="w-3.5 h-3.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white bg-white dark:bg-[#141414]">
+                            <span>Pilih Semua</span>
+                        </label>
                     </div>
+
+                    <input type="text" id="eval-assign-search" placeholder="Cari nama atau kecamatan di Master..."
+                        oninput="filterEvalMitras(this)"
+                        class="shrink-0 w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:outline-none focus:border-[#767676]">
 
                     <div id="eval-assign-list"
                         class="flex-1 min-h-0 overflow-y-auto divide-y divide-[#ebebeb] dark:divide-[#262626] border border-[#ebebeb] dark:border-[#262626] rounded-md bg-[#fafafa] dark:bg-[#141414]">
                         @php $assignedLookup = $assignedMitraIds->flip(); @endphp
                         @foreach ($masterMitras as $mm)
-                            <label data-search="{{ strtolower($mm->name . ' ' . $mm->nik . ' ' . $mm->district) }}"
+                            <label data-search="{{ strtolower($mm->name . ' ' . $mm->district) }}"
                                 class="flex items-center gap-3 px-3.5 py-2.5 text-sm cursor-pointer hover:bg-white dark:hover:bg-[#1c1c1c]">
                                 <input type="checkbox" name="mitra_ids[]" value="{{ $mm->id }}"
                                     onchange="updateEvalAssignCounter()"
@@ -393,7 +365,7 @@
                                 <div class="min-w-0 flex-1">
                                     <span
                                         class="font-medium text-[#171717] dark:text-[#ededed] block truncate">{{ $mm->name }}</span>
-                                    <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">{{ $mm->nik }} &bull; {{ $mm->district }}</span>
+                                    <span class="text-xs font-mono text-[#888888] dark:text-[#707070]">{{ $mm->district }}</span>
                                 </div>
                             </label>
                         @endforeach
@@ -432,9 +404,9 @@
             class="shrink-0 px-6 py-3 border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414] flex items-center gap-2">
             <input type="text" id="eval-hist-search" placeholder="Cari nama mitra, kriteria, atau pengubah..."
                 oninput="renderEvalHistoryList()"
-                class="flex-1 h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#0a0a0a] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white">
+                class="flex-1 h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#0a0a0a] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676]">
             <select id="eval-hist-action" onchange="renderEvalHistoryList()"
-                class="h-9 px-2.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs font-medium text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#0a0a0a] focus:outline-none focus:border-black dark:focus:border-white">
+                class="h-9 px-2.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-xs font-medium text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#0a0a0a] focus:outline-none focus:border-[#767676]">
                 <option value="all">Semua</option>
                 <option value="updated">Diubah</option>
                 <option value="created">Input Awal</option>
@@ -454,6 +426,35 @@
             </button>
         </div>
     </x-drawer>
+
+    <style>
+        [data-note-pop] {
+            visibility: hidden;
+            pointer-events: none;
+            opacity: 0;
+            transform-origin: bottom right;
+            transform: translate3d(0, 6px, 0) scale(0.97);
+            will-change: opacity, transform;
+            transition:
+                opacity 120ms ease-in,
+                transform 120ms ease-in,
+                visibility 0s linear 120ms;
+        }
+        [data-note-pop][data-side="bottom"] {
+            transform-origin: top right;
+            transform: translate3d(0, -6px, 0) scale(0.97);
+        }
+        [data-note-pop][data-open="true"] {
+            visibility: visible;
+            pointer-events: auto;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            transition:
+                opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0s linear 0s;
+        }
+    </style>
 
     <script>
         const periodEvalLogs = @json($periodEvaluationLogs);
@@ -563,21 +564,34 @@
                     'w-full h-9 px-2.5 rounded border font-mono text-sm text-center transition focus:outline-none border-[#ee0000] text-[#ee0000] bg-[#f7d4d6]/30 dark:bg-[#ee0000]/20 focus:border-[#ee0000] focus:ring-1 focus:ring-[#ee0000]';
             } else {
                 el.className =
-                    'w-full h-9 px-2.5 rounded border font-mono text-sm text-center transition focus:outline-none border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white';
+                    'w-full h-9 px-2.5 rounded border font-mono text-sm text-center transition focus:outline-none border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] focus:border-[#767676] focus:ring-1 focus:ring-[#767676]';
             }
         }
 
         function updateEvalAssignCounter() {
+            const selectAll = document.getElementById('eval-assign-select-all');
+            const visible = Array.from(document.querySelectorAll('#eval-assign-list label:not(.hidden) input[type="checkbox"]'));
             const count = document.querySelectorAll('#eval-assign-list input[type="checkbox"]:checked').length;
+
+            if (selectAll) {
+                const visibleChecked = visible.filter(cb => cb.checked).length;
+                selectAll.checked = visible.length > 0 && visibleChecked === visible.length;
+                selectAll.indeterminate = visibleChecked > 0 && visibleChecked < visible.length;
+            }
+
             const el = document.getElementById('eval-assign-counter');
             if (el) {
-                el.textContent = count > 0
-                    ? count + ' mitra dipilih dari Master'
-                    : '0 dipilih (semua mitra aktif)';
+                el.textContent = count > 0 ? `${count} mitra dipilih` : '0 mitra dipilih';
+                el.className = count > 0
+                    ? 'text-xs font-mono text-[#0070f3]'
+                    : 'text-xs font-mono text-[#888888] dark:text-[#707070]';
             }
         }
 
+        let evalPreSelectAllSet = null;
+
         function openEvalAssignModal() {
+            evalPreSelectAllSet = null;
             const search = document.getElementById('eval-assign-search');
             if (search) search.value = '';
             document.querySelectorAll('#eval-assign-list label').forEach(label => {
@@ -595,18 +609,29 @@
                 const text = label.getAttribute('data-search') || '';
                 label.classList.toggle('hidden', q !== '' && !text.includes(q));
             });
+            updateEvalAssignCounter();
         }
 
         function toggleAllEvalMitras(checked) {
             const checkboxes = Array.from(document.querySelectorAll('#eval-assign-list label:not(.hidden) input[type="checkbox"]'));
-            if (!checked) {
-                const checkedCount = checkboxes.filter(cb => cb.checked).length;
-                if (checkedCount === 0) return;
-                if (!confirm(`Hapus semua ${checkedCount} pilihan mitra yang tercentang?`)) return;
+            if (checked) {
+                evalPreSelectAllSet = new Set(
+                    checkboxes.filter(cb => cb.checked).map(cb => Number(cb.value))
+                );
+                checkboxes.forEach(cb => {
+                    cb.checked = true;
+                });
+            } else if (evalPreSelectAllSet && evalPreSelectAllSet.size > 0) {
+                checkboxes.forEach(cb => {
+                    cb.checked = evalPreSelectAllSet.has(Number(cb.value));
+                });
+                evalPreSelectAllSet = null;
+            } else {
+                checkboxes.forEach(cb => {
+                    cb.checked = false;
+                });
+                evalPreSelectAllSet = null;
             }
-            checkboxes.forEach(cb => {
-                cb.checked = checked;
-            });
             updateEvalAssignCounter();
         }
 

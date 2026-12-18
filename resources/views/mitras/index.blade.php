@@ -33,7 +33,7 @@
                 <div class="sm:col-span-3">
                     <input type="text" name="search" value="{{ request('search') }}"
                         placeholder="Cari NIK, ID Sobat, email, nama..."
-                        class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white text-sm">
+                        class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] text-sm">
                 </div>
 
                 @php
@@ -311,7 +311,7 @@
                             </label>
                             <input type="text" id="create-mitra-nik" name="nik" value="{{ old('nik') }}" required
                                 maxlength="16" minlength="16"
-                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                 placeholder="3201010000000001">
                             <span class="text-xs text-[#888888] dark:text-[#707070] font-mono mt-1 block">16 digit nomor induk
                                 kependudukan unik.</span>
@@ -325,7 +325,7 @@
                                 </label>
                                 <input type="text" id="create-mitra-id-sobat" name="id_sobat"
                                     value="{{ old('id_sobat') }}" maxlength="50"
-                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                     placeholder="SOBAT-3201-0001">
                             </div>
 
@@ -336,7 +336,7 @@
                                 </label>
                                 <input type="email" id="create-mitra-email" name="email" value="{{ old('email') }}"
                                     maxlength="150"
-                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                     placeholder="nama@sobat.bps.go.id">
                             </div>
                         </div>
@@ -347,7 +347,7 @@
                                 Nama Lengkap <span class="text-[#ee0000]">*</span>
                             </label>
                             <input type="text" id="create-mitra-name" name="name" value="{{ old('name') }}" required
-                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                 placeholder="Contoh: Ahmad Fauzi Ridwan">
                         </div>
 
@@ -359,8 +359,8 @@
                                 </label>
                                 <input type="text" id="create-mitra-district" name="district"
                                     value="{{ old('district') }}" required
-                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
-                                    placeholder="Contoh: Kecamatan Cibinong">
+                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
+                                    placeholder="Contoh: Kecamatan Brebes">
                             </div>
 
                             <div>
@@ -369,7 +369,7 @@
                                     Telepon / WhatsApp
                                 </label>
                                 <input type="text" id="create-mitra-phone" name="phone" value="{{ old('phone') }}"
-                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                     placeholder="081234567890">
                             </div>
                         </div>
@@ -380,15 +380,15 @@
                                 Alamat Domisili
                             </label>
                             <textarea id="create-mitra-address" name="address" rows="2"
-                                class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
-                                placeholder="Contoh: Jl. Mayor Oking No. 12 RT 01/02...">{{ old('address') }}</textarea>
+                                class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
+                                placeholder="Contoh: Jl. Jenderal Sudirman No. 12 RT 01/02...">{{ old('address') }}</textarea>
                         </div>
 
                         <div class="flex items-center gap-2.5 pt-1">
                             <input type="hidden" name="is_active" value="0">
                             <input type="checkbox" id="create-mitra-active" name="is_active" value="1"
                                 {{ old('is_active', true) ? 'checked' : '' }}
-                                class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-black dark:focus:ring-white bg-white dark:bg-[#141414]">
+                                class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-[#767676] bg-white dark:bg-[#141414]">
                             <label for="create-mitra-active"
                                 class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] cursor-pointer">Mitra aktif</label>
                         </div>
@@ -440,7 +440,7 @@
                             <input type="text" id="edit-mitra-nik" name="nik"
                                 value="{{ old('_drawer') === 'edit-mitra-modal' ? old('nik') : '' }}" required
                                 maxlength="16" minlength="16"
-                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                 placeholder="3201010000000001">
                             <span class="text-xs text-[#888888] dark:text-[#707070] font-mono mt-1 block">16 digit nomor induk
                                 kependudukan unik.</span>
@@ -455,7 +455,7 @@
                                 <input type="text" id="edit-mitra-id-sobat" name="id_sobat"
                                     value="{{ old('_drawer') === 'edit-mitra-modal' ? old('id_sobat') : '' }}"
                                     maxlength="50"
-                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                     placeholder="SOBAT-3201-0001">
                             </div>
 
@@ -467,7 +467,7 @@
                                 <input type="email" id="edit-mitra-email" name="email"
                                     value="{{ old('_drawer') === 'edit-mitra-modal' ? old('email') : '' }}"
                                     maxlength="150"
-                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                     placeholder="nama@sobat.bps.go.id">
                             </div>
                         </div>
@@ -479,7 +479,7 @@
                             </label>
                             <input type="text" id="edit-mitra-name" name="name"
                                 value="{{ old('_drawer') === 'edit-mitra-modal' ? old('name') : '' }}" required
-                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                 placeholder="Contoh: Ahmad Fauzi Ridwan">
                         </div>
 
@@ -491,8 +491,8 @@
                                 </label>
                                 <input type="text" id="edit-mitra-district" name="district"
                                     value="{{ old('_drawer') === 'edit-mitra-modal' ? old('district') : '' }}" required
-                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
-                                    placeholder="Contoh: Kecamatan Cibinong">
+                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
+                                    placeholder="Contoh: Kecamatan Brebes">
                             </div>
 
                             <div>
@@ -502,7 +502,7 @@
                                 </label>
                                 <input type="text" id="edit-mitra-phone" name="phone"
                                     value="{{ old('_drawer') === 'edit-mitra-modal' ? old('phone') : '' }}"
-                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
+                                    class="w-full h-10 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm font-mono text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
                                     placeholder="081234567890">
                             </div>
                         </div>
@@ -513,15 +513,15 @@
                                 Alamat Domisili
                             </label>
                             <textarea id="edit-mitra-address" name="address" rows="2"
-                                class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition"
-                                placeholder="Contoh: Jl. Mayor Oking No. 12 RT 01/02...">{{ old('_drawer') === 'edit-mitra-modal' ? old('address') : '' }}</textarea>
+                                class="w-full p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] text-sm text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] focus:ring-1 focus:ring-[#767676] transition"
+                                placeholder="Contoh: Jl. Jenderal Sudirman No. 12 RT 01/02...">{{ old('_drawer') === 'edit-mitra-modal' ? old('address') : '' }}</textarea>
                         </div>
 
                         <div class="flex items-center gap-2.5 pt-1">
                             <input type="hidden" name="is_active" value="0">
                             <input type="checkbox" id="edit-mitra-active" name="is_active" value="1"
                                 {{ old('_drawer') === 'edit-mitra-modal' ? (old('is_active') ? 'checked' : '') : 'checked' }}
-                                class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-black dark:focus:ring-white bg-white dark:bg-[#141414]">
+                                class="w-4.5 h-4.5 rounded border-[#ebebeb] dark:border-[#262626] text-black dark:text-white focus:ring-[#767676] bg-white dark:bg-[#141414]">
                             <label for="edit-mitra-active"
                                 class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] cursor-pointer">Mitra aktif</label>
                         </div>
@@ -616,9 +616,9 @@
                         <div class="p-4 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414]">
                             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                 <div>
-                                    <a href="${escHtml(item.matrix_url)}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0070f3] hover:underline">
+                                    <a href="${escHtml(item.matrix_url)}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#171717] dark:text-[#ededed] hover:underline">
                                         <span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">${escHtml(item.year)}</span>
-                                        <span>${escHtml(item.survey_name)} &rarr;</span>
+                                        <span>${escHtml(item.survey_name)}</span>
                                     </a>
                                     <span class="text-xs font-mono text-[#888888] dark:text-[#707070] block mt-0.5">${escHtml(item.date_range)}</span>
                                 </div>

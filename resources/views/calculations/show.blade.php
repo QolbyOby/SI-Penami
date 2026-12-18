@@ -34,14 +34,6 @@
                         @endforeach
                     </div>
                 </div>
-
-                <form action="{{ route('calculations.process', $period) }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        class="h-9 px-3.5 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
-                        Hitung Ulang SAW
-                    </button>
-                </form>
             </div>
         </div>
 
@@ -55,8 +47,8 @@
                 <div class="pt-2">
                     <form action="{{ route('calculations.process', $period) }}" method="POST">
                         @csrf
-                        <button type="submit"
-                            class="h-9 px-4 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
+                        <button type="submit" data-loading-text="Memproses SAW..."
+                            class="h-9 px-4 inline-flex items-center justify-center gap-2 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium transition">
                             Jalankan Perhitungan Sekarang
                         </button>
                     </form>
@@ -273,7 +265,6 @@
                                 class="text-[#888888] dark:text-[#707070] font-mono text-xs [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-[#fafafa] dark:[&_th]:bg-[#141414] [&_th]:border-b [&_th]:border-[#ebebeb] dark:[&_th]:border-[#262626] [&_th]:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                                 <th class="py-3 px-4 w-16 text-center uppercase tracking-wider">Peringkat</th>
                                 <th class="py-3 px-4 min-w-[200px] uppercase tracking-wider">Kandidat Mitra</th>
-                                <th class="py-3 px-4 uppercase tracking-wider">Kecamatan</th>
                                 @foreach ($criteria as $c)
                                     <th
                                         class="py-3 px-4 text-center border-l border-[#ebebeb] dark:border-[#262626] font-sans">
@@ -307,10 +298,7 @@
                                         <span
                                             class="font-medium text-base text-[#171717] dark:text-[#ededed] block">{{ $res->mitra->name }}</span>
                                         <span
-                                            class="text-xs font-mono text-[#888888] dark:text-[#707070]">{{ $res->mitra->nik }}</span>
-                                    </td>
-                                    <td class="py-3.5 px-4 text-[#666666] dark:text-[#a1a1a1]">
-                                        {{ $res->mitra->district }}
+                                            class="text-xs font-mono text-[#888888] dark:text-[#707070]">{{ $res->mitra->district }}</span>
                                     </td>
 
                                     <!-- Weighted values -->
@@ -340,7 +328,7 @@
 
                                     <!-- Final V Score -->
                                     <td
-                                        class="py-3.5 px-4 text-right font-mono font-semibold text-base text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414]">
+                                        class="py-3.5 px-4 text-center font-mono font-semibold text-base text-[#171717] dark:text-[#ededed] bg-[#fafafa] dark:bg-[#141414]">
                                         {{ number_format((float) $res->final_score, 3) }}
                                     </td>
 
@@ -358,14 +346,13 @@
             </div>
 
             @php
-                $calcPeriodDateRange = $period->start_date->format('d/m/Y') . ' - ' . $period->end_date->format('d/m/Y');
+                $calcPeriodDateRange = $period->start_date->translatedFormat('d M Y') . ' – ' . $period->end_date->translatedFormat('d M Y');
                 $calcSurveyTitle = $period->survey_name;
                 $calcNotesMap = $sawResults
                     ->filter(fn ($res) => filled($res->notes))
                     ->mapWithKeys(fn ($res) => [
                         $res->mitra_id => [
                             'mitra_name' => $res->mitra->name,
-                            'mitra_nik' => $res->mitra->nik,
                             'mitra_district' => $res->mitra->district,
                             'year' => $period->year,
                             'survey_name' => $calcSurveyTitle,
@@ -404,14 +391,13 @@
                     if (!data) return;
 
                     document.getElementById('calc-notes-title').textContent = data.mitra_name;
-                    document.getElementById('calc-notes-subtitle').textContent =
-                        'NIK: ' + data.mitra_nik + ' • ' + data.mitra_district;
+                    document.getElementById('calc-notes-subtitle').textContent = data.mitra_district;
 
                     document.getElementById('calc-notes-body').innerHTML = `
                         <div class="p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414]">
-                            <div class="flex items-center justify-between gap-2 text-xs font-mono text-[#0070f3] mb-1">
-                                <span class="inline-flex items-center gap-1.5">
-                                    <span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] leading-none">${escapeCalcHtml(data.year)}</span>
+                            <div class="flex items-center justify-between gap-2 text-xs font-mono text-[#171717] dark:text-[#ededed] mb-1">
+                                <span class="inline-flex items-center gap-1.5 font-sans font-medium">
+                                    <span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">${escapeCalcHtml(data.year)}</span>
                                     <span>${escapeCalcHtml(data.survey_name)}</span>
                                 </span>
                                 <span class="text-[#888888] dark:text-[#707070]">${escapeCalcHtml(data.date_range)}</span>

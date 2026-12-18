@@ -18,10 +18,12 @@
             $cumulativeExportParams = array_merge(['year' => $selectedYear], $activeFilterParams);
         @endphp
         <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('workloads.index', ['year' => $selectedYear !== 'all' ? $selectedYear : date('Y')]) }}"
-                class="h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-[#171717] dark:text-[#ededed] text-sm font-medium flex items-center transition">
-                Kalender Beban Kerja
-            </a>
+            @if(Auth::user()->isAdmin() || Auth::user()->isViewer() || Auth::user()->isPegawai())
+                <a href="{{ route('workloads.index', ['year' => $selectedYear !== 'all' ? $selectedYear : date('Y')]) }}"
+                    class="h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-[#171717] dark:text-[#ededed] text-sm font-medium flex items-center transition">
+                    Kalender Beban Kerja
+                </a>
+            @endif
             @if($mode === 'cumulative')
                 <a href="{{ route('reports.cumulative.export-csv', $cumulativeExportParams) }}"
                     class="h-9 px-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] hover:bg-[#fafafa] dark:hover:bg-[#141414] text-[#171717] dark:text-[#ededed] text-sm font-medium flex items-center transition">
@@ -29,7 +31,7 @@
                 </a>
                 <a href="{{ route('reports.cumulative.print', $cumulativeExportParams) }}" target="_blank"
                     class="h-9 px-4 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium flex items-center transition">
-                    Cetak PDF Resmi &rarr;
+                    Cetak PDF Resmi
                 </a>
             @elseif($mode === 'period' && $period)
                 <a href="{{ route('reports.export-csv', array_merge(['period' => $period], $activeFilterParams)) }}"
@@ -38,7 +40,7 @@
                 </a>
                 <a href="{{ route('reports.print', array_merge(['period' => $period], $activeFilterParams)) }}" target="_blank"
                     class="h-9 px-4 rounded-md bg-[#171717] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-sm font-medium flex items-center transition">
-                    Cetak PDF Resmi &rarr;
+                    Cetak PDF Resmi
                 </a>
             @endif
         </div>
@@ -131,7 +133,7 @@
 
             <div class="{{ $mode === 'period' ? 'sm:col-span-2' : 'sm:col-span-3' }}">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau NIK..."
-                    class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-black dark:focus:border-white text-sm">
+                    class="w-full h-9 px-3 rounded-md border border-[#ebebeb] dark:border-[#262626] text-[#171717] dark:text-[#ededed] bg-white dark:bg-[#141414] placeholder-[#888888] dark:placeholder-[#707070] focus:outline-none focus:border-[#767676] text-sm">
             </div>
 
             <div class="sm:col-span-1 flex items-center gap-1">
@@ -449,8 +451,8 @@ function openNotesModal(mitraId) {
     } else {
         body.innerHTML = data.items.map(it => `
             <div class="p-3.5 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414]">
-                <div class="flex items-center justify-between gap-2 text-xs font-mono text-[#0070f3] mb-1">
-                    <span class="inline-flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] leading-none">${escapeHtml(it.year)}</span><span>${escapeHtml(it.survey_name)}</span></span>
+                <div class="flex items-center justify-between gap-2 text-xs font-mono text-[#171717] dark:text-[#ededed] mb-1">
+                    <span class="inline-flex items-center gap-1.5 font-sans font-medium"><span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">${escapeHtml(it.year)}</span><span>${escapeHtml(it.survey_name)}</span></span>
                     <span class="text-[#888888] dark:text-[#707070]">${escapeHtml(it.date_range)}</span>
                 </div>
                 <p class="text-sm text-[#171717] dark:text-[#ededed] leading-relaxed">${escapeHtml(it.notes)}</p>
@@ -494,16 +496,16 @@ function openHistoryModal(mitraId) {
                 : '';
 
             const evalLinkHtml = canEvalReports
-                ? `<a href="${escapeHtml(item.eval_url)}" class="text-[#0070f3] hover:underline font-mono">Buka Form Penilaian &rarr;</a>`
+                ? `<a href="${escapeHtml(item.eval_url)}" class="text-[#0070f3] hover:underline font-mono">Buka Form Penilaian</a>`
                 : '<span></span>';
 
             return `
                 <div class="p-4 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#141414]">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
-                            <a href="${escapeHtml(item.period_report_url)}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0070f3] hover:underline" title="Buka perangkingan per kegiatan untuk periode ini">
+                            <a href="${escapeHtml(item.period_report_url)}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#171717] dark:text-[#ededed] hover:underline" title="Buka perangkingan per kegiatan untuk periode ini">
                                 <span class="px-1.5 py-0.5 rounded bg-[#efefef] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#d4d4d4] text-[11px] font-mono leading-none">${escapeHtml(item.year)}</span>
-                                <span>${escapeHtml(item.survey_name)} &rarr;</span>
+                                <span>${escapeHtml(item.survey_name)}</span>
                             </a>
                             <span class="text-xs font-mono text-[#888888] dark:text-[#707070] block mt-0.5">
                                 ${escapeHtml(item.date_range)}
