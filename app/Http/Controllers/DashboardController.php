@@ -116,6 +116,7 @@ class DashboardController extends Controller
             $cnt = count($pids);
             if ($cnt === 0) {
                 $unassignedMitraCount++;
+
                 continue;
             }
             if ($cnt > 5) {

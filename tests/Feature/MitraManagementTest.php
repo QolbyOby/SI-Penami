@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\EvaluationPeriod;
 use App\Models\Mitra;
+use App\Models\SawResult;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 
@@ -84,10 +86,10 @@ test('admin can view mitra history and multi-event performance track record', fu
         'district' => 'Cibinong',
     ]);
 
-    $p1 = \App\Models\EvaluationPeriod::create(['survey_name' => 'Susenas Maret 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'closed']);
-    $p2 = \App\Models\EvaluationPeriod::create(['survey_name' => 'Sakernas Agustus 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'open']);
+    $p1 = EvaluationPeriod::create(['survey_name' => 'Susenas Maret 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'closed']);
+    $p2 = EvaluationPeriod::create(['survey_name' => 'Sakernas Agustus 2026', 'start_date' => now(), 'end_date' => now()->addMonth(), 'status' => 'open']);
 
-    \App\Models\SawResult::create([
+    SawResult::create([
         'evaluation_period_id' => $p1->id,
         'mitra_id' => $mitra->id,
         'normalized_scores' => [],
@@ -99,7 +101,7 @@ test('admin can view mitra history and multi-event performance track record', fu
         'calculated_at' => now(),
     ]);
 
-    \App\Models\SawResult::create([
+    SawResult::create([
         'evaluation_period_id' => $p2->id,
         'mitra_id' => $mitra->id,
         'normalized_scores' => [],

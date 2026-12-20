@@ -5,6 +5,8 @@ use App\Models\Evaluation;
 use App\Models\EvaluationPeriod;
 use App\Models\Mitra;
 use App\Models\SawResult;
+use App\Models\SpkSetting;
+use App\Models\User;
 use App\Services\SawCalculationService;
 
 beforeEach(function () {
@@ -149,18 +151,18 @@ test('mitra with score below minimum threshold is marked failed_minimum for pemb
     expect($resFail->rank)->toBe(1);
 
     // Uji ambang batas cut-off dinamis
-    \App\Models\SpkSetting::current()->update([
+    SpkSetting::current()->update([
         'excellent_cutoff' => 0.900,
         'recommended_cutoff' => 0.700,
     ]);
-    \App\Models\SpkSetting::bumpCacheVersion();
+    SpkSetting::bumpCacheVersion();
 
     expect($this->service->resolveRecommendation(0.850))->toBe('Layak');
     expect($this->service->resolveRecommendation(0.910))->toBe('Sangat Layak');
 });
 
 test('saw matrix show page indexes decision matrix X by criterion_id without missing or shifted columns', function () {
-    $admin = \App\Models\User::create([
+    $admin = User::create([
         'name' => 'Admin BPS',
         'email' => 'admin-matrix@bps.go.id',
         'password' => bcrypt('password'),

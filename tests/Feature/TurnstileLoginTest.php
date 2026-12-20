@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
@@ -105,7 +106,7 @@ test('updating password or deleting user revokes active database sessions', func
         'remember_token' => 'old-remember-token',
     ]);
 
-    \Illuminate\Support\Facades\DB::table('sessions')->insert([
+    DB::table('sessions')->insert([
         [
             'id' => 'sess-target-1',
             'user_id' => $target->id,
@@ -123,10 +124,10 @@ test('updating password or deleting user revokes active database sessions', func
         'password' => 'newpass',
     ])->assertRedirect(route('users.index'));
 
-    expect(\Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $target->id)->count())->toBe(0);
+    expect(DB::table('sessions')->where('user_id', $target->id)->count())->toBe(0);
     expect($target->fresh()->remember_token)->not->toBe('old-remember-token');
 
-    \Illuminate\Support\Facades\DB::table('sessions')->insert([
+    DB::table('sessions')->insert([
         [
             'id' => 'sess-target-2',
             'user_id' => $target->id,
@@ -140,5 +141,5 @@ test('updating password or deleting user revokes active database sessions', func
     $this->actingAs($this->user)->delete(route('users.destroy', $target))
         ->assertRedirect(route('users.index'));
 
-    expect(\Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $target->id)->count())->toBe(0);
+    expect(DB::table('sessions')->where('user_id', $target->id)->count())->toBe(0);
 });

@@ -2,10 +2,15 @@
 
 use App\Models\Criterion;
 use App\Models\Evaluation;
+use App\Models\EvaluationLog;
 use App\Models\EvaluationPeriod;
 use App\Models\Mitra;
 use App\Models\SawResult;
+use App\Models\SpkSetting;
 use App\Models\User;
+use App\Services\SawCalculationService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 
 beforeEach(function () {
     $this->admin = User::create([
@@ -350,7 +355,7 @@ test('audit trail, id_sobat csv import, dynamic cutoffs, merged notes modal data
     $p1 = EvaluationPeriod::create(['year' => 2026, 'survey_name' => 'Susenas 2026', 'start_date' => '2026-03-01', 'end_date' => '2026-03-31', 'status' => 'open']);
     $p2 = EvaluationPeriod::create(['year' => 2026, 'survey_name' => 'Sakernas 2026', 'start_date' => '2026-08-01', 'end_date' => '2026-08-31', 'status' => 'open']);
 
-    $initialVersion = \App\Models\SpkSetting::cacheVersion();
+    $initialVersion = SpkSetting::cacheVersion();
 
     // Pegawai menilai m1 dan m2 pada p1
     $this->actingAs($pegawai)->post(route('evaluations.store-bulk'), [
@@ -365,7 +370,7 @@ test('audit trail, id_sobat csv import, dynamic cutoffs, merged notes modal data
         ],
     ])->assertRedirect();
 
-    expect(\App\Models\SpkSetting::cacheVersion())->toBeGreaterThan($initialVersion);
+    expect(SpkSetting::cacheVersion())->toBeGreaterThan($initialVersion);
 
     // Ketua Tim hanya mengubah nilai m1 -> hanya m1 yg mencatat updated_by = Ketua Validator; m2 tidak berubah
     $this->actingAs($ketua)->post(route('evaluations.store-bulk'), [
@@ -390,7 +395,7 @@ test('audit trail, id_sobat csv import, dynamic cutoffs, merged notes modal data
 
     // Impor CSV Master Mitra dengan id_sobat & email
     $csvMaster = "nik,id_sobat,email,name,phone,district,address\n3201010000006003,SOBAT-6003,m6003@sobat.bps.go.id,Mitra Master Impor,0812000003,Cibinong,Jl. Raya\n";
-    $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('master_sobat.csv', $csvMaster);
+    $file = UploadedFile::fake()->createWithContent('master_sobat.csv', $csvMaster);
     $this->actingAs($this->admin)->post(route('mitras.import'), ['csv_file' => $file])->assertRedirect(route('mitras.index'));
     expect(Mitra::where('id_sobat', 'SOBAT-6003')->where('email', 'm6003@sobat.bps.go.id')->exists())->toBeTrue();
 
@@ -421,7 +426,7 @@ test('audit trail, id_sobat csv import, dynamic cutoffs, merged notes modal data
         'recommended_cutoff' => 0.700,
     ])->assertRedirect(route('criteria.index'));
 
-    expect(\App\Models\SpkSetting::current()->excellent_cutoff)->toBe(0.85);
+    expect(SpkSetting::current()->excellent_cutoff)->toBe(0.85);
 });
 
 test('database cache round-trip works on criteria, reports, and workloads without incomplete class errors', function () {
@@ -430,25 +435,25 @@ test('database cache round-trip works on criteria, reports, and workloads withou
     $p = EvaluationPeriod::create(['year' => 2026, 'survey_name' => 'Survei Cache', 'start_date' => '2026-05-01', 'end_date' => '2026-05-31', 'status' => 'open']);
 
     Evaluation::create(['evaluation_period_id' => $p->id, 'mitra_id' => $m1->id, 'criterion_id' => $c1->id, 'score' => 88]);
-    app(\App\Services\SawCalculationService::class)->calculateForPeriod($p);
+    app(SawCalculationService::class)->calculateForPeriod($p);
 
     config(['cache.default' => 'database']);
-    \Illuminate\Support\Facades\Cache::forgetDriver(['array', 'database']);
-    \Illuminate\Support\Facades\Cache::store('database')->flush();
+    Cache::forgetDriver(['array', 'database']);
+    Cache::store('database')->flush();
 
     try {
         // Request pertama = cache miss (mengisi tabel cache), Request kedua = cache hit (deserialize Laravel 13)
         foreach ([1, 2] as $attempt) {
-            expect(\App\Models\SpkSetting::current())->toBeInstanceOf(\App\Models\SpkSetting::class);
+            expect(SpkSetting::current())->toBeInstanceOf(SpkSetting::class);
 
             $this->actingAs($this->admin)->get(route('criteria.index'))->assertOk();
             $this->actingAs($this->admin)->get(route('reports.index', ['mode' => 'cumulative', 'year' => 2026]))->assertOk();
             $this->actingAs($this->admin)->get(route('workloads.index', ['year' => 2026]))->assertOk();
         }
     } finally {
-        \Illuminate\Support\Facades\Cache::store('database')->flush();
+        Cache::store('database')->flush();
         config(['cache.default' => 'array']);
-        \Illuminate\Support\Facades\Cache::forgetDriver(['database']);
+        Cache::forgetDriver(['database']);
     }
 });
 
@@ -541,7 +546,7 @@ test('evaluation edits record full append-only audit logs with criterion names a
         ],
     ])->assertRedirect();
 
-    $logs = \App\Models\EvaluationLog::query()
+    $logs = EvaluationLog::query()
         ->where('evaluation_period_id', $period->id)
         ->where('mitra_id', $mitra->id)
         ->orderBy('id')
@@ -597,8 +602,8 @@ test('reports page filters period dropdown by selected year, auto-submits distri
 
     Evaluation::create(['evaluation_period_id' => $p2025->id, 'mitra_id' => $m1->id, 'criterion_id' => $c1->id, 'score' => 80]);
     Evaluation::create(['evaluation_period_id' => $p2026->id, 'mitra_id' => $m1->id, 'criterion_id' => $c1->id, 'score' => 92]);
-    app(\App\Services\SawCalculationService::class)->calculateForPeriod($p2025);
-    app(\App\Services\SawCalculationService::class)->calculateForPeriod($p2026);
+    app(SawCalculationService::class)->calculateForPeriod($p2025);
+    app(SawCalculationService::class)->calculateForPeriod($p2026);
 
     // 1. Pilih tahun 2026 di tab Per Kegiatan Survei walau period_id lama dari 2025 masih terkirim -> hanya tampil periode 2026
     $periodRes = $this->actingAs($this->admin)->get(route('reports.index', [
