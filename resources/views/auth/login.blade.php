@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masuk — MANTRA</title>
+    <title>Masuk — SIPENAMI</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
     <link rel="shortcut icon" href="{{ asset('favicon.svg') }}?v=2">
 
@@ -67,8 +67,8 @@
             class="bg-white/92 dark:bg-[#0a0a0a]/90 backdrop-blur-md rounded-xl p-5 sm:p-7 border border-[#ebebeb]/90 dark:border-[#262626] shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)] space-y-5 sm:space-y-6">
             <div class="text-center space-y-1.5">
                 <x-logo class="h-8 sm:h-9 mx-auto mb-3" />
-                <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#171717] dark:text-white">Masuk ke MANTRA</h1>
-                <p class="text-xs sm:text-sm text-[#666666] dark:text-[#888888]">Manajemen &amp; Penilaian Mitra Statistik</p>
+                <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#171717] dark:text-white">Masuk ke SIPENAMI</h1>
+                <p class="text-xs sm:text-sm text-[#666666] dark:text-[#888888]">Sistem Informasi Penilaian Mitra Statistik</p>
             </div>
 
             @if (session('error'))
@@ -129,9 +129,12 @@
                 @endif
             </form>
 
-            <p class="text-center text-xs text-[#888888] dark:text-[#707070] font-mono pt-1">
-                Badan Pusat Statistik
-            </p>
+            <div class="flex items-center justify-center gap-2">
+                <img src="{{ asset('img/logo-bps.png') }}" alt="BPS Logo" class="h-5">
+                <p class="text-center text-xs text-[#888888] dark:text-[#707070] font-mono pt-1">
+                    Badan Pusat Statistik
+                </p>
+            </div>
         </div>
     </div>
 

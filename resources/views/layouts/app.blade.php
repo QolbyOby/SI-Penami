@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'MANTRA' }} — BPS SPK</title>
+    <title>{{ $title ?? 'SIPENAMI' }} | SIPENAMI</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
     <link rel="shortcut icon" href="{{ asset('favicon.svg') }}?v=2">
 
@@ -183,7 +183,7 @@
             </button>
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-[#171717] dark:text-white min-w-0">
                 <x-logo class="h-5" />
-                <span class="text-base font-semibold tracking-tight truncate">MANTRA</span>
+                <span class="text-base font-semibold tracking-tight truncate">SIPENAMI</span>
             </a>
         </div>
 
@@ -226,7 +226,7 @@
                         class="flex items-center gap-2.5 text-[#171717] dark:text-white hover:opacity-85 transition">
                         <x-logo class="h-5" />
                         <div class="flex flex-col">
-                            <span class="text-base font-semibold tracking-tight leading-none">MANTRA</span>
+                            <span class="text-base font-semibold tracking-tight leading-none">SIPENAMI</span>
                             {{-- <span class="text-xs font-mono text-[#888888] dark:text-[#707070] leading-tight mt-1">BPS SPK SAW</span> --}}
                         </div>
                     </a>
@@ -456,7 +456,7 @@
             <header
                 class="hidden lg:flex sticky top-0 z-40 items-center justify-between h-14 px-8 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#ebebeb] dark:border-[#262626]">
                 <div class="flex items-center gap-2.5 text-sm">
-                    <span class="text-[#888888] dark:text-[#707070]">MANTRA</span>
+                    <span class="text-[#888888] dark:text-[#707070]">SIPENAMI</span>
                     <span class="text-[#ebebeb] dark:text-[#333333]">/</span>
                     <span class="font-medium text-[#171717] dark:text-[#ededed]">{{ $title ?? 'Ruang Kerja' }}</span>
                 </div>
@@ -514,8 +514,8 @@
                 <div
                     class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#888888] dark:text-[#707070]">
                     <div class="flex items-center gap-2">
-                        <span class="font-medium text-[#171717] dark:text-[#ededed]">MANTRA</span>
-                        <span>— Manajemen &amp; Penilaian Mitra Statistik</span>
+                        <span class="font-medium text-[#171717] dark:text-[#ededed]">SIPENAMI</span>
+                        <span>— Sistem Informasi Penilaian Mitra Statistik</span>
                     </div>
                     <div class="flex items-center gap-4 font-mono text-xs">
                         <span>Badan Pusat Statistik</span>
